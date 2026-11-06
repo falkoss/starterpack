@@ -35,7 +35,8 @@ Rules for working in this repository. This file is public: nothing personal goes
 ## Licences
 
 - Everything here: **{{licence}}**, an SPDX header in every own source file; REUSE checked in CI.
-- `docs/assets/`{{#rust_app}}
+- `docs/assets/`
+{{#rust_app}}
   and `web/public/favicon.svg`
 {{/rust_app}}
   are copies from `{{name}}/brand` under CC BY-ND 4.0 – update them by copying, never edit them here.
