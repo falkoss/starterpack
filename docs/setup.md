@@ -49,14 +49,16 @@ log or commit it. Each organisation has its own token – never mix them.
 ```sh
 bin/new-project <name> --tagline "One line in English" [--app] [--eu] [--de] [--whitepaper] [--rust-app]
                        [--licence MIT] [--doc-licence CC-BY-SA-4.0] [--accent "#5AA9E6"] [--port 8014]
-                       [--api-port 8080]
+                       [--api-port 18080] [--identity "name <email>"]
 ```
 
 It writes the working folder next to `falkoss/` with `CLAUDE.md` (German, private), `.claude/launch.json`, the
 repositories with a first signed-off commit and their remotes, and `~/.<name>/developer/agent.env`. The brand kit is
 generated in `brand/` with a provisional design and its artwork is copied into `website/`, the profile and the main
 repository's `docs/assets/` (and `web/public/`). With `--rust-app` the main repository gets the Rust core, TUI, API
-and web app ([practices.md](practices.md)). It never overwrites: an existing folder stops it.
+and web app ([practices.md](practices.md)). It never overwrites: an existing folder stops it. The API port defaults to the website preview port + 10000, so the two never
+meet. `--identity` sets the git author and committer in each repository's own config – use it, so that commits do
+not carry the machine's default (a real name, a host name).
 
 The CI of every repository calls the shared workflows of starterpack, pinned to the commit of the checkout that wrote
 it – that commit must be on GitHub (`new-project` warns if it is not).

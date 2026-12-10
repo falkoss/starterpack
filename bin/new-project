@@ -4,7 +4,7 @@
 
     bin/new-project <name> --tagline "One line in English" [--app] [--eu] [--de] [--whitepaper] [--rust-app]
                     [--licence MIT] [--doc-licence CC-BY-SA-4.0] [--accent "#5AA9E6"] [--port 8014]
-                    [--api-port 8080] [--root DIR] [--no-commit]
+                    [--api-port 18080] [--identity "name <email>"] [--root DIR] [--no-commit]
 
 Writes <root>/<name>/ (default root: the folder that holds falkoss/) with CLAUDE.md, .claude/launch.json and the
 repositories .github, website, brand, <name> and – with --whitepaper – whitepaper; with --rust-app the main repository
@@ -180,9 +180,12 @@ def starterpack_rev():
     return rev
 
 
-def git(repo, name, folder, commit):
+def git(repo, name, folder, commit, identity=None):
     run = lambda *a: subprocess.run(["git", "-C", repo, *a], check=True, stdout=subprocess.DEVNULL)
     run("init", "-q", "-b", "main")
+    if identity:
+        run("config", "user.name", identity[0])
+        run("config", "user.email", identity[1])
     run("remote", "add", "origin", f"https://github.com/{name}/{folder}.git")
     if commit:
         run("add", "-A")
@@ -212,7 +215,10 @@ def main():
     p.add_argument("--whitepaper", action="store_true", help="also the whitepaper repository")
     p.add_argument("--rust-app", action="store_true",
                    help="the main repository with the Rust core, TUI, API and web app (templates/rust-app)")
-    p.add_argument("--api-port", type=int, default=8080, help="the port `<name> serve` listens on (default 8080)")
+    p.add_argument("--api-port", type=int,
+                   help="the port `<name> serve` listens on (default: the website preview port + 10000)")
+    p.add_argument("--identity", metavar="'NAME <EMAIL>'",
+                   help="git author and committer of every repository, set in each one's config (default: git's own)")
     p.add_argument("--licence", choices=LICENCES, default=LICENCES[0], help="of the main repository")
     p.add_argument("--doc-licence", choices=DOC_LICENCES, default="CC-BY-4.0", help="of the whitepaper text")
     p.add_argument("--accent", default="#5AA9E6", help="the one accent colour of the provisional brand (#RRGGBB)")
@@ -234,6 +240,16 @@ def main():
         raise SystemExit(f"{work} exists – starterpack never overwrites")
 
     today = datetime.date.today()
+    port = a.port or next_port(os.path.abspath(a.root))
+    api_port = a.api_port or port + 10000
+    if api_port == port:
+        sys.exit(f"--api-port {api_port} is the website preview port too – choose another")
+    identity = None
+    if a.identity:
+        m = re.fullmatch(r"\s*(.+?)\s*<([^<>\s]+@[^<>\s]+)>\s*", a.identity)
+        if not m:
+            sys.exit("--identity must look like 'name <email>'")
+        identity = m.groups()
     accent = a.accent.upper()
     accent_dark = accent_on_light(accent)
     tlds = ["org", "dev"] + [t for t, on in (("app", a.app), ("eu", a.eu), ("de", a.de)) if on]
@@ -245,8 +261,7 @@ def main():
         main_domain=f"{name}.app" if a.app else f"{name}.org", docs_domain=f"{name}.dev",
         required_domains=", ".join(f".{t}" for t in tlds),
         check_flags="".join(f" --{t}" for t in ("app", "eu", "de") if getattr(a, t)),
-        port=a.port or next_port(os.path.abspath(a.root)),
-        crate=name.replace("-", "_"), api_port=a.api_port, starterpack_rev=starterpack_rev(),
+        port=port, crate=name.replace("-", "_"), api_port=api_port, starterpack_rev=starterpack_rev(),
         night="#0D1117", panel="#12171E", line="#1C232B", paper="#E6EDF3", ink="#14202B",
         accent=accent, accent_dark=accent_dark, note=mix(accent_dark, "#FFFFFF", 0.92),
     )
@@ -277,7 +292,7 @@ def main():
         shutil.copytree(os.path.join(TEMPLATES, "fonts"), os.path.join(wp, "template", "fonts"))
     brand(work, name, a.rust_app)
     for folder in repos:
-        git(os.path.join(work, folder), name, folder, not a.no_commit)
+        git(os.path.join(work, folder), name, folder, not a.no_commit, identity)
         print(f"  {folder:12} git: main, origin https://github.com/{name}/{folder}.git"
               + ("" if a.no_commit else ", first commit (signed off)"))
     print("  token       " + token_folder(a.home, name))
