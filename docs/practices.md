@@ -41,6 +41,9 @@ place, and marked CC BY-ND 4.0 in their `REUSE.toml`. Name and logo are protecte
 - **Web app:** Vite and Svelte 5 with TypeScript – 6 until Svelte supports 7 –, Node 26, pnpm; types and client
   from `api/openapi.json` (openapi-typescript, openapi-fetch); the build embedded into the binary (rust-embed) with a
   strict Content-Security-Policy.
+  Svelte because more contributors know it. **Exception:** a thin demo wrapper around a Rust core in WebAssembly
+  (e.g. a map engine's demo page), where the interface only passes a few values to the core, may use SolidJS with
+  TypeScript – fine-grained signals without a virtual DOM, plain TSX; decided 2026-12-11 for the falgis engine.
 - **Apps:** Flutter where they are cross-platform or mobile, native for macOS or Linux otherwise – in their own MIT
   repository while app-store distribution is wanted; built for the platforms below.
 - **Dependencies:** exact versions, each the newest that is at least 14 days old – `scripts/check-age.py` for Cargo,
