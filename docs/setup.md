@@ -26,7 +26,9 @@ small project without any of these goes to **falkoss-labs** instead and needs no
 ## 4. Repositories and token [maintainer]
 
 Create, **private** to begin with: `.github`, `website`, `brand`, `<name>` and, if there is one, `whitepaper`. Empty – no
-README, licence or .gitignore (the first commit comes from starterpack).
+README, licence or .gitignore (the first commit comes from starterpack) – and with the object format **SHA-256**
+(an option when creating a repository, a public preview on GitHub; it cannot be changed later, and a SHA-1
+repository does not accept the SHA-256 history starterpack writes).
 
 Token – a **fine-grained personal access token** (<https://github.com/settings/personal-access-tokens/new>):
 
@@ -53,7 +55,7 @@ bin/new-project <name> --tagline "One line in English" [--app] [--eu] [--de] [--
 ```
 
 It writes the working folder next to `falkoss/` with `CLAUDE.md` (German, private), `.claude/launch.json`, the
-repositories with a first signed-off commit and their remotes, and `~/.<name>/developer/agent.env`. The brand kit is
+repositories with SHA-256 objects, a first signed-off commit and their remotes, and `~/.<name>/developer/agent.env`. The brand kit is
 generated in `brand/` with a provisional design and its artwork is copied into `website/`, the profile and the main
 repository's `docs/assets/` (and `web/public/`). With `--rust-app` the main repository gets the Rust core, TUI, API
 and web app ([practices.md](practices.md)). It never overwrites: an existing folder stops it. The API port defaults to the website preview port + 10000, so the two never

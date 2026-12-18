@@ -9,8 +9,8 @@
 Writes <root>/<name>/ (default root: the folder that holds falkoss/) with CLAUDE.md, .claude/launch.json and the
 repositories .github, website, brand, <name> and – with --whitepaper – whitepaper; with --rust-app the main repository
 gets the Rust core, TUI, API and web app (templates/rust-app). Generates the provisional brand kit in brand/ and copies
-its artwork to the other repositories; gives every repository `git init -b main`, its remote and a first signed-off
-commit; and creates ~/.<name>/developer/agent.env with an empty GITHUB_TOKEN (mode 600). Never overwrites, never
+its artwork to the other repositories; gives every repository `git init -b main --object-format=sha256`, its remote
+and a first signed-off commit; and creates ~/.<name>/developer/agent.env with an empty GITHUB_TOKEN (mode 600). Never overwrites, never
 pushes. Workflows shared through falkoss/starterpack are pinned to this checkout's commit, which must be pushed.
 
 Templates use {{key}} for values and {{#flag}} … {{/flag}} ({{^flag}} for the opposite; flags: whitepaper,
@@ -182,7 +182,7 @@ def starterpack_rev():
 
 def git(repo, name, folder, commit, identity=None):
     run = lambda *a: subprocess.run(["git", "-C", repo, *a], check=True, stdout=subprocess.DEVNULL)
-    run("init", "-q", "-b", "main")
+    run("init", "-q", "-b", "main", "--object-format=sha256")
     if identity:
         run("config", "user.name", identity[0])
         run("config", "user.email", identity[1])
@@ -299,7 +299,7 @@ def main():
 
     print(f"""
 Next (docs/setup.md):
-  - create github.com/{name} and the repositories {', '.join(repos)} – private, empty
+  - create github.com/{name} and the repositories {', '.join(repos)} – private, empty, SHA-256
   - fine-grained token (Contents, Workflows, Actions: read and write) into ~/.{name}/developer/agent.env
   - push each repository after the maintainer's OK (command in {name}/CLAUDE.md)
   - Pages (source: GitHub Actions) for website → {values['main_domain']} and for {name} → {values['docs_domain']};
