@@ -1,6 +1,6 @@
 ---
 title: {{name}}
-subtitle: {{tagline}}
+subtitle: "{{tagline}}"  # quoted: a tagline may contain a colon; new-project refuses " and \
 version: 0.1
 status: Draft
 ---
