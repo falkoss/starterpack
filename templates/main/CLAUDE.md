@@ -60,6 +60,9 @@ here, one point per rule with its reason.
 - Claims need a source; unverified statements are marked **OPEN**.
 - No externally loaded fonts or scripts in anything web-based.
 {{#rust_app}}
+- Own code first: what we need of something from outside the falkOSS stack – our own cut of it – is usually written
+  here, or in kernoid, if that takes under 2000 lines. Not cryptographic primitives, nor what the ecosystem has agreed
+  on, like serde. Weigh it, and ask in doubt; what is taken stands in `dependencies.toml` with its reason.
 - Dependencies: open ranges in `Cargo.toml`, pinned by `Cargo.lock`, at least 14 days old (CONTRIBUTING.md); Rust
   edition 2024, the toolchain in `rust-toolchain.toml`; TypeScript 6 until Svelte supports 7, Node 26, pnpm.
 - After changing the API: `cargo run -q -- openapi > api/openapi.json` and `pnpm --dir web api`.

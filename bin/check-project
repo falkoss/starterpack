@@ -270,6 +270,53 @@ def open_ranges(repo):
         yield f"{len(exact)} published crate(s) name {len(deps)} exact version(s): {', '.join(deps[:4])}{' …' if deps[4:] else ''}"
 
 
+# Projects of the stack: what they publish is not from outside. Dart names them with an underscore, npm as a scope.
+STACK = re.compile(r"@?(kernoid|aktujo|librotenado|spezado|plektaro|uflosc|omaflake|notenwart|birdokulo|verkodo|falkoss)"
+                   r"([-_/].*)?$")
+
+
+def outside(repo):
+    """The direct dependencies from outside the stack: {"cargo", "npm", "pub": names}."""
+    found = {"cargo": set(), "npm": set(), "pub": set()}
+    for file in repo.files:
+        base = os.path.basename(file)
+        if base == "Cargo.toml":
+            manifest = repo.toml(file)
+            for table in (manifest, manifest.get("workspace", {}), *manifest.get("target", {}).values()):
+                for kind in ("dependencies", "build-dependencies", "dev-dependencies"):
+                    for name, wanted in table.get(kind, {}).items():
+                        wanted = wanted if isinstance(wanted, dict) else {}
+                        # What a workspace gives is named where the workspace is.
+                        if "path" not in wanted and not wanted.get("workspace"):
+                            found["cargo"].add(wanted.get("package", name))
+        elif base == "package.json":
+            manifest = json.loads(repo.read(file) or "{}")
+            for kind in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
+                found["npm"] |= {name for name, wanted in manifest.get(kind, {}).items()
+                                 if not re.match(r"(workspace|link|file):", wanted)}
+        elif base == "pubspec.yaml":
+            for part in re.findall(r"^(?:dev_)?dependencies:[^\n]*\n((?:(?: .*|#.*)?\n)*)", repo.read(file) + "\n", re.M):
+                for name, version, below in re.findall(r"^  (\w+): *([^\n]*)\n((?:    .*\n)*)", part, re.M):
+                    if not re.search(r"^    (sdk|path):", below, re.M):
+                        found["pub"].add(name)
+    return {kind: {name for name in names if not STACK.match(name)} for kind, names in found.items()}
+
+
+@rule("own-code", lambda r: r.is_software())
+def own_code(repo):
+    """Whether each dependency has a reason; whether it is a good one, only a person can tell."""
+    said = repo.toml("dependencies.toml")
+    for kind, used in outside(repo).items():
+        reasons = said.get(kind, {})
+        missing = sorted(name for name in used if not str(reasons.get(name, "")).strip())
+        if missing:
+            yield (f"{len(missing)} {kind} package(s) from outside the stack without a reason in dependencies.toml: "
+                   f"{', '.join(missing[:4])}{' …' if missing[4:] else ''}")
+        gone = sorted(set(reasons) - used)
+        if gone:
+            yield f"dependencies.toml gives reasons for {kind} package(s) that are not used: {', '.join(gone)}"
+
+
 @rule("pnpm-age")
 def pnpm_age(repo):
     for file in repo.files:

@@ -53,6 +53,24 @@ place, and marked CC BY-ND 4.0 in their `REUSE.toml`. Name and logo are protecte
 - **kernoid first:** what kernoid has is used, not built again; what is missing there is asked for there. Then own code,
   then somebody else's. Before a release, a project moves to kernoid's current release.
   OPEN: the template does not build on kernoid yet; it will once `kernoid-core` and `kernoid-runtime` are published.
+- **Own code first** (`own-code`), before anything from outside the falkOSS stack – crates, npm and Dart packages, for
+  the build and the tests, too. The stack is to stand on its own: we write as much as makes sense and only as much as is
+  needed. Before a dependency is taken, and when the code around one is touched, we ask:
+  1. *Is there a more elegant way?* Without the function, with the standard library or the platform, or with what the
+     stack or a dependency already there can do.
+  2. *How much of it do we need?* What counts is our own cut, not the size of the library. If that takes under 2000 lines,
+     we usually write it, from the standard and with its test vectors.
+  3. *How good is what there is?* Well maintained, widely used and established code is a reason to take it; one that is
+     abandoned, has a single user or brings much along is a reason to write our own. What the ecosystem has agreed on,
+     like serde, is not replaced: that would cut us off from the others, and the wheel is not invented again everywhere.
+  4. *Is it worth having in the core of the stack?* What more than one project can use is written in kernoid, not in
+     the project.
+
+  Cryptographic primitives and other code that security rests on stay with established, proven libraries. Formats and
+  protocols over them may be our own, in `kernoid-crypt`.
+
+  It is a matter of weighing: own code is welcome as a rule, and in doubt the maintainer is asked. What is taken stands in
+  `dependencies.toml` with its reason; `OPEN:` begins the reason of one that is still to be decided or replaced.
 - **Rust:** edition 2024, the toolchain pinned in `rust-toolchain.toml`, workspace lints, `rustfmt.toml`, `cargo deny`.
   `rust-version` is the toolchain's version, unless CI builds with the older one it names (`rust-version`).
 - **`unsafe_code = "forbid"`** for the workspace; only crates at a foreign boundary (`-ffi`, `-wasm`, `_bridge`) have
