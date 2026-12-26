@@ -43,7 +43,7 @@ Token – a **fine-grained personal access token** (<https://github.com/settings
 | Everything else | no access – no Administration, no Pages, no Secrets |
 | Expiration | as long as allowed; note the date in the working folder's `CLAUDE.md` |
 
-Paste it into `~/.<name>/developer/agent.env` after `GITHUB_TOKEN=` (step 5 creates the file, mode 600). Never print,
+Paste it into `<name>/.local/developer/agent.env` in the working folder after `GITHUB_TOKEN=` (step 5 creates the file, mode 600). Never print,
 log or commit it. Each organisation has its own token – never mix them.
 
 ## 5. Working folder [script]
@@ -55,12 +55,16 @@ bin/new-project <name> --tagline "One line in English" [--app] [--eu] [--de] [--
 ```
 
 It writes the working folder next to `falkoss/` with `CLAUDE.md` (German, private), `.claude/launch.json`, the
-repositories with SHA-256 objects, a first signed-off commit and their remotes, and `~/.<name>/developer/agent.env`. The brand kit is
+repositories with SHA-256 objects, a first signed-off commit and their remotes, and `.local/developer/agent.env`. The brand kit is
 generated in `brand/` with a provisional design and its artwork is copied into `website/`, the profile and the main
 repository's `docs/assets/` (and `web/public/`). With `--rust-app` the main repository gets the Rust core, TUI, API
 and web app ([practices.md](practices.md)). It never overwrites: an existing folder stops it. The API port defaults to the website preview port + 10000, so the two never
-meet. `--identity` sets the git author and committer in each repository's own config – use it, so that commits do
-not carry the machine's default (a real name, a host name).
+meet. Every repository gets a git author and committer in its own config, so that no commit carries the machine's
+default (a real name, a host name): `--identity`, or else the one in the starterpack checkout's own config. A clone
+needs it set again.
+
+`bin/check-project <name>` says whether the folder follows the [practices](practices.md) – run it after every larger
+change, too.
 
 The CI of every repository calls the shared workflows of starterpack, pinned to the commit of the checkout that wrote
 it – that commit must be on GitHub (`new-project` warns if it is not).
@@ -71,7 +75,7 @@ Push only after the maintainer said yes. In each repository, with an empty crede
 keychain answers with old data):
 
 ```sh
-set -a; . ~/.<name>/developer/agent.env; set +a
+set -a; . <working folder>/.local/developer/agent.env; set +a
 git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' push -u origin main
 ```
 
@@ -104,7 +108,22 @@ settings and the avatar in the organisation. Update the colours in the whitepape
 - **Once public:** add it to falkoss.org and the falkOSS profile (icon from the brand kit to
   `website/assets/projects/`), in the agreed order.
 
-## 10. Before going public [maintainer]
+## 10. Releases [maintainer]
+
+Before the first tag, in the main repository (and `apps`), for `.github/workflows/release.yml`:
+
+- Settings → Environments: **`release`** with the maintainers as **required reviewers**, for tags `v*` – GitHub makes a
+  missing environment by itself, without reviewers, and nothing would ask; `candidate` refuses a release without them.
+  On the free plan, reviewers need a public repository.
+- **`crates-io`** (`npm`, `pub-dev`) for tags `v*`, without reviewers.
+- Each crate's first version is published by hand; then trusted publishing for it on crates.io: the repository, the
+  workflow `release.yml`, the environment `crates-io`. No registry token is stored on GitHub.
+
+For macOS jobs on a Mac of our own (`macos-runner.yml`), the organisation's secret `RUNNERS_TOKEN`: a fine-grained token
+that may only read the organisation's self-hosted runners. Then Settings → Actions → General: approval for runs of
+**all outside contributors** – a pull request can name the Mac's labels itself.
+
+## 11. Before going public [maintainer]
 
 - Reset each repository's history to one commit (the projects start their public history clean).
 - Check: no personal data, no paths like `/Users/…`, REUSE clean, CI green; the name is explained on the website,

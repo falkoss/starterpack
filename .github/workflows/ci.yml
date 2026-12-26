@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# The licence check (REUSE), a sign-off (DCO) on every commit of a pull request – the shared workflows that projects
+# The licence check (REUSE), a sign-off (DCO) on every commit – the shared workflows that projects
 # call, run here on starterpack itself – and a smoke test: new-project writes a whole working folder with --rust-app,
-# whose repositories must be REUSE clean, whose documentation must build with Jekyll and whose Rust core and web app
+# whose repositories must follow docs/practices.md (check-project) and be REUSE clean, whose documentation must build with Jekyll and whose Rust core and web app
 # must pass the checks their own CI runs. In _ci/, because the REUSE and Jekyll actions run in Docker and see only the
 # workspace. Actions are pinned by commit, with the version as a comment.
 name: CI
@@ -33,14 +33,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
       - name: Write a project
         run: |
-          git config --global user.name "starterpack CI"
-          git config --global user.email "ci@invalid"
           bin/new-project packtest --tagline "A project written by CI" --app --whitepaper --rust-app \
-            --root _ci --home "$RUNNER_TEMP/home"
+            --root _ci --identity "starterpack CI <ci@invalid>"
           test -f _ci/packtest/website/favicon.ico
           test -f _ci/packtest/packtest/docs/assets/favicon.ico
           test -f _ci/packtest/packtest/web/public/favicon.svg
-          test "$(stat -c %a "$RUNNER_TEMP/home/.packtest/developer/agent.env")" = 600
+          test "$(stat -c %a _ci/packtest/.local/developer/agent.env)" = 600
+      - name: It follows docs/practices.md
+        run: bin/check-project _ci/packtest
       - uses: fsfe/reuse-action@9a55738c6490d015afe69ad187520395d2b7a1fa # v6.0.0
         with:
           args: --root _ci/packtest/packtest lint
@@ -53,6 +53,9 @@ jobs:
       - uses: fsfe/reuse-action@9a55738c6490d015afe69ad187520395d2b7a1fa # v6.0.0
         with:
           args: --root _ci/packtest/website lint
+      - uses: fsfe/reuse-action@9a55738c6490d015afe69ad187520395d2b7a1fa # v6.0.0
+        with:
+          args: --root _ci/packtest/whitepaper lint
       - name: Documentation
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:

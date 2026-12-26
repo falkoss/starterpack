@@ -1,8 +1,21 @@
 # Practices
 
-How falkOSS projects are usually built – what `bin/new-project` writes and what existing projects move towards. Like
-the rest of starterpack this is habit, not rule: a project may deviate where it has a reason, and says so in its
-`CLAUDE.md`. What falkOSS itself requires – everything included, no telemetry – is not up to a project.
+The rules every falkOSS project follows, and what `bin/new-project` writes. They are binding since 2026-12-26; where
+they leave something open, [kernoid](https://github.com/kernoid/kernoid) is the reference.
+
+- **Checked:** `bin/check-project <folder>` checks what a script can – a rule it checks carries its name here, like
+  `changelog`. The others are for whoever writes or reviews a change.
+- **Deviating** takes a reason, written down in the repository's own `CLAUDE.md`. `check-project` reads it there and
+  reports a deviation instead of a finding:
+
+  ```markdown
+  ## Deviations from falkOSS practices
+
+  - `unsafe`: the core calls Apple's Virtualization framework, which has no safe interface.
+  ```
+
+- **Not up to a project:** everything included, no telemetry.
+- **Before 1.0** nothing has to stay compatible; what breaks is in the changelog, with what to do.
 
 ## Repositories
 
@@ -21,33 +34,47 @@ place, and marked CC BY-ND 4.0 in their `REUSE.toml`. Name and logo are protecte
 
 ## Licences
 
-- Every repository: `LICENSES/`, `REUSE.toml`, an SPDX header in every own source file, REUSE checked in CI.
-- Software AGPL-3.0-or-later. MIT for apps that go into app stores, protocol libraries, templates to copy, and the API
-  description (`api/openapi.json`) so that other clients may generate code from it.
-- Texts – whitepapers, specifications, documentation prose – CC BY 4.0, so text can move freely between them.
-- Contributions with a DCO sign-off (`git commit -s`), checked in CI; no CLA.
+- Every repository: `LICENSES/`, `REUSE.toml`, an SPDX header in every own source file, REUSE checked in CI (`reuse`).
+- Software AGPL-3.0-or-later. MIT for apps that go into app stores, libraries made to be built into other programs
+  (protocol libraries, clients of an API), and templates to copy.
+- The API description (`api/openapi.json`) is MIT, so that other clients may generate code from it – in `REUSE.toml`
+  and in its own `info.license` (`api-licence`).
+- Texts – whitepapers, specifications, documentation prose (`docs/**/*.md`) – CC BY 4.0, so text can move freely
+  between them (`docs-licence`).
+- Contributions with a DCO sign-off (`git commit -s`), checked in CI on pull requests **and on pushes** (`dco`); no CLA.
 
 ## The software (`--rust-app`)
 
 - **One core, many interfaces.** A Rust workspace: `<name>-core` (the domain, no I/O), `<name>-store`, `<name>-app`
   (every command and query – the only layer interfaces use), `<name>-api`, `<name>-tui` and the binary `<name>`
   (`serve`, `tui`, `openapi`). The web app and the apps use the API; the API is also the licence boundary.
-- **Rust:** edition 2024, the toolchain pinned in `rust-toolchain.toml`, workspace lints (`unsafe_code = "forbid"`,
-  clippy), `rustfmt.toml`, `cargo deny`. CI runs on **Linux and macOS**; further targets (Windows, mobile, WASM)
-  where the core has to run.
+- **kernoid first:** what kernoid has is used, not built again; what is missing there is asked for there. Then own code,
+  then somebody else's. Before a release, a project moves to kernoid's current release.
+- **Rust:** edition 2024, the toolchain pinned in `rust-toolchain.toml`, workspace lints, `rustfmt.toml`, `cargo deny`.
+  `rust-version` is the toolchain's version, unless CI builds with the older one it names (`rust-version`).
+- **`unsafe_code = "forbid"`** for the workspace; only crates at a foreign boundary (`-ffi`, `-wasm`, `_bridge`) have
+  lints of their own, with the reason in their `Cargo.toml` (`unsafe`).
+- **crates.io:** every crate is published, except those for tests and those at a foreign boundary (`publish`). A
+  published crate carries all it needs: the web app is built into the crate that embeds it.
+  OPEN: one scheme for the names of crates. Until it is settled, no crate is renamed and no project publishes its
+  first crates; those that have not published keep `publish = false`.
 - **API:** REST and JSON, described in OpenAPI **from the code** (utoipa); `api/openapi.json` is checked in and CI
   checks it matches. GraphQL only where a project needs it.
 - **TUI:** ratatui; everything with the keyboard, and with the mouse – a click does what the key does.
 - **Web app:** Vite and Svelte 5 with TypeScript – 6 until Svelte supports 7 –, Node 26, pnpm; types and client
-  from `api/openapi.json` (openapi-typescript, openapi-fetch); the build embedded into the binary (rust-embed) with a
-  strict Content-Security-Policy.
+  from `api/openapi.json` (openapi-typescript, openapi-fetch); the build embedded into the binary (rust-embed, from a
+  folder inside the crate) with a strict Content-Security-Policy.
   Svelte because more contributors know it. **Exception:** a thin demo wrapper around a Rust core in WebAssembly
   (e.g. a map engine's demo page), where the interface only passes a few values to the core, may use SolidJS with
   TypeScript – fine-grained signals without a virtual DOM, plain TSX; decided 2026-12-11 for the falgis engine.
 - **Apps:** Flutter where they are cross-platform or mobile, native for macOS or Linux otherwise – in their own MIT
   repository while app-store distribution is wanted; built for the platforms below.
-- **Dependencies:** exact versions, each the newest that is at least 14 days old – `scripts/check-age.py` for Cargo,
-  `minimumReleaseAge` for pnpm; a fix for a security advisory may be younger.
+- **Dependencies** are pinned by the lock file, and CI builds with `--locked` (`locked`). `Cargo.toml` of a published
+  crate names open ranges (`"1.0.228"`, not `"=1.0.228"`): an exact version there keeps other programs from building
+  the crate in (`open-ranges`). `package.json` of an app, which nobody depends on, names exact versions.
+- **Age:** each version the newest that is at least 14 days old – `scripts/check-age.py` for Cargo,
+  `minimumReleaseAge` for pnpm (`pnpm-age`). Younger may be the smallest version that fixes a security advisory, named
+  with it, and falkOSS's own packages: the wait guards against other people's.
 - **i18n:** English source strings; translations next to them.
 
 ## Platforms
@@ -71,17 +98,48 @@ apps, 2026-10-31):
 - Documentation on `<name>.dev` from `docs/` in the main repository: Jekyll with the theme Just the Docs in the
   project's colours, built and published by GitHub Actions (`pages-jekyll.yml`), never from a branch.
 - Websites and documentation load nothing from elsewhere (no font services, no external scripts), track nothing, and
-  carry `.well-known/security.txt` where they are the project's front door.
+  carry `.well-known/security.txt` where they are the project's front door (`security-txt`).
+- The changelog's page is made from `CHANGELOG.md` when the documentation is built (`pages-jekyll.yml`, `changelog`),
+  never kept a second time.
 - With Pages through Actions the custom domain lives in the repository settings – no `CNAME` file.
 
 ## CI
 
-- The shared workflows of starterpack – `reuse.yml`, `dco.yml`, `pages-jekyll.yml` – are called pinned by commit;
-  a fix there reaches a project when it moves the pin.
-- Every action is pinned by commit, with its version as a comment.
+- **Every push:** format, clippy, tests and `cargo deny` on **Linux and macOS** (`ci-checks`); further targets (Windows,
+  mobile, WASM) where the core has to run.
+- **Every day:** the advisories for the locked dependencies (`advisories.yml`), so that one published between two
+  pushes is seen (`advisories`).
+- **Shared workflows** of starterpack are called pinned by commit; a fix there reaches a project when it moves the pin:
+  `reuse.yml`, `dco.yml`, `pages-jekyll.yml`, `macos-runner.yml`.
+- **macOS jobs** take the project's own Mac if one is online, else GitHub's – chosen by `macos-runner.yml`
+  (`macos-runner`). Releases may be built there too. Pull requests never are: the Mac stays as a job leaves it. This
+  chooses and does not protect – the repository's settings must ask for approval before workflows of outside
+  contributors run.
+- Every action is pinned by commit, with its version as a comment (`actions-pinned`).
 
 ## Releases
 
 - Before a repository goes public, its history is reset to one commit.
-- Releases are tags `vX.Y.Z` with a `CHANGELOG.md`; servers also as a container image on ghcr.io with a
-  `deploy/compose.yaml`. OPEN: a release workflow template.
+- **`CHANGELOG.md`** in the root, after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `## [Unreleased]`, then
+  `## [1.2.3] – 2026-12-26` (`changelog`).
+- **A release is a tag `vX.Y.Z`** on a commit of `main` that passed `ci.yml`, and runs `.github/workflows/release.yml`
+  (`release-workflow`):
+  1. `candidate` only reads: the tag is on `main`, `main`'s run passed, version and changelog fit
+     (`scripts/release-check.sh`), and the environment `release` has a reviewer.
+  2. `approve` waits for a maintainer – once, before anything carries the version in public.
+  3. Then everything is published: crates, packages, images, apps.
+  4. `announce` makes the release on GitHub from the changelog; before 1.0 a pre-release.
+- **Only `release.yml` publishes packages** (`publish-from-release`); an image of a commit (`sha-<commit>`) may come from
+  `ci.yml`.
+- **No stored tokens** for crates.io, npm and pub.dev: trusted publishing, with the environments `crates-io`, `npm` and
+  `pub-dev`, which admit only tags `v*` (`no-registry-tokens`). A crate's first version is published by hand.
+- The environment `release` must exist **with a reviewer before the first tag**: GitHub makes a missing one without.
+- Servers also come as a container image on ghcr.io with a `deploy/compose.yaml`.
+
+## Working on it
+
+- **Git identity:** every repository and clone names its author itself (`user.name`, `user.email` in its own config),
+  so that no commit carries a machine's default (`identity`).
+- **New repositories** have the object format SHA-256; existing ones are not converted.
+- **The private working folder** `<name>/` is no repository. Tokens are in `<name>/.local/`, never in a repository. Its
+  `CLAUDE.md` says where things stand, first and briefly; what happened goes to a file of its own.

@@ -10,8 +10,9 @@ Writes <root>/<name>/ (default root: the folder that holds falkoss/) with CLAUDE
 repositories .github, website, brand, <name> and – with --whitepaper – whitepaper; with --rust-app the main repository
 gets the Rust core, TUI, API and web app (templates/rust-app). Generates the provisional brand kit in brand/ and copies
 its artwork to the other repositories; gives every repository `git init -b main --object-format=sha256`, its remote
-and a first signed-off commit; and creates ~/.<name>/developer/agent.env with an empty GITHUB_TOKEN (mode 600). Never overwrites, never
-pushes. Workflows shared through falkoss/starterpack are pinned to this checkout's commit, which must be pushed.
+and a first signed-off commit by --identity, which each repository's own config keeps (default: the identity in the
+config of this starterpack checkout, never the machine's); and creates <name>/.local/developer/agent.env with an empty
+GITHUB_TOKEN (mode 600). Never overwrites, never pushes. Workflows shared through falkoss/starterpack are pinned to this checkout's commit, which must be pushed.
 
 Templates use {{key}} for values and {{#flag}} … {{/flag}} ({{^flag}} for the opposite; flags: whitepaper,
 rust_app) on lines of their own; a {{key}} in a file or folder name is replaced too.
@@ -180,25 +181,32 @@ def starterpack_rev():
     return rev
 
 
-def git(repo, name, folder, commit, identity=None):
+def own_identity():
+    """The identity in this checkout's own config – not git's global one, which may carry a real name or a host name."""
+    get = lambda key: subprocess.run(["git", "-C", STARTERPACK, "config", "--local", key], capture_output=True,
+                                     text=True).stdout.strip()
+    name, email = get("user.name"), get("user.email")
+    return (name, email) if name and email else None
+
+
+def git(repo, name, folder, commit, identity):
     run = lambda *a: subprocess.run(["git", "-C", repo, *a], check=True, stdout=subprocess.DEVNULL)
     run("init", "-q", "-b", "main", "--object-format=sha256")
-    if identity:
-        run("config", "user.name", identity[0])
-        run("config", "user.email", identity[1])
+    run("config", "user.name", identity[0])
+    run("config", "user.email", identity[1])
     run("remote", "add", "origin", f"https://github.com/{name}/{folder}.git")
     if commit:
         run("add", "-A")
         run("commit", "-q", "-s", "-m", f"Start {name}/{folder} from falkoss/starterpack")
 
 
-def token_folder(home, name):
-    dev = os.path.join(home, f".{name}", "developer")
+def token_folder(work):
+    local = os.path.join(work, ".local")
+    dev = os.path.join(local, "developer")
     env = os.path.join(dev, "agent.env")
-    os.makedirs(dev, mode=0o700, exist_ok=True)
-    os.chmod(dev, 0o700)
-    if os.path.exists(env):
-        return f"{env} exists – left as it is"
+    for folder in (local, dev):
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        os.chmod(folder, 0o700)
     fd = os.open(env, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w") as f:
         f.write("GITHUB_TOKEN=\n")
@@ -218,13 +226,13 @@ def main():
     p.add_argument("--api-port", type=int,
                    help="the port `<name> serve` listens on (default: the website preview port + 10000)")
     p.add_argument("--identity", metavar="'NAME <EMAIL>'",
-                   help="git author and committer of every repository, set in each one's config (default: git's own)")
+                   help="git author and committer of every repository, set in each one's config (default: the one in "
+                        "this starterpack checkout's own config)")
     p.add_argument("--licence", choices=LICENCES, default=LICENCES[0], help="of the main repository")
     p.add_argument("--doc-licence", choices=DOC_LICENCES, default="CC-BY-4.0", help="of the whitepaper text")
     p.add_argument("--accent", default="#5AA9E6", help="the one accent colour of the provisional brand (#RRGGBB)")
     p.add_argument("--port", type=int, help="website preview port (default: next free one)")
     p.add_argument("--root", default=os.path.dirname(os.path.dirname(STARTERPACK)), help="where the working folder goes")
-    p.add_argument("--home", default=os.path.expanduser("~"), help=argparse.SUPPRESS)
     p.add_argument("--no-commit", action="store_true", help="init the repositories without a first commit")
     a = p.parse_args()
 
@@ -244,12 +252,14 @@ def main():
     api_port = a.api_port or port + 10000
     if api_port == port:
         sys.exit(f"--api-port {api_port} is the website preview port too – choose another")
-    identity = None
+    identity = own_identity()
     if a.identity:
         m = re.fullmatch(r"\s*(.+?)\s*<([^<>\s]+@[^<>\s]+)>\s*", a.identity)
         if not m:
             sys.exit("--identity must look like 'name <email>'")
         identity = m.groups()
+    if not identity:
+        sys.exit("--identity 'name <email>' is needed: this starterpack checkout has none in its own git config")
     accent = a.accent.upper()
     accent_dark = accent_on_light(accent)
     tlds = ["org", "dev"] + [t for t, on in (("app", a.app), ("eu", a.eu), ("de", a.de)) if on]
@@ -285,6 +295,9 @@ def main():
     licence(os.path.join(work, "brand"), "CC-BY-ND-4.0")
     licence(os.path.join(work, name), a.licence, as_licence_file=True, holder=holder)
     licence(os.path.join(work, name), "CC-BY-ND-4.0")       # the copies of the brand's artwork
+    licence(os.path.join(work, name), "CC-BY-4.0")          # the documentation's text
+    if a.rust_app:
+        licence(os.path.join(work, name), "MIT")            # api/openapi.json
     if a.whitepaper:
         wp = os.path.join(work, "whitepaper")
         for spdx in ("AGPL-3.0-or-later", a.doc_licence, "OFL-1.1"):
@@ -295,15 +308,16 @@ def main():
         git(os.path.join(work, folder), name, folder, not a.no_commit, identity)
         print(f"  {folder:12} git: main, origin https://github.com/{name}/{folder}.git"
               + ("" if a.no_commit else ", first commit (signed off)"))
-    print("  token       " + token_folder(a.home, name))
+    print("  token       " + token_folder(work))
 
     print(f"""
 Next (docs/setup.md):
   - create github.com/{name} and the repositories {', '.join(repos)} – private, empty, SHA-256
-  - fine-grained token (Contents, Workflows, Actions: read and write) into ~/.{name}/developer/agent.env
+  - fine-grained token (Contents, Workflows, Actions: read and write) into {name}/.local/developer/agent.env
   - push each repository after the maintainer's OK (command in {name}/CLAUDE.md)
   - Pages (source: GitHub Actions) for website → {values['main_domain']} and for {name} → {values['docs_domain']};
     domains {values['required_domains']}
+  - before the first release: the environments `release` (with a reviewer) and `crates-io` (step 10)
   - replace the provisional brand in brand/generate.py and copy its artwork again (brand/README.md)""" + ("""
   - {name}: (cd web && pnpm install), cargo build – see {name}/CONTRIBUTING.md""".format(name=name) if a.rust_app else "") + ("""
   - build the whitepaper: whitepaper/build.sh (pandoc + typst or nix), commit .typ and .pdf""" if a.whitepaper else ""))

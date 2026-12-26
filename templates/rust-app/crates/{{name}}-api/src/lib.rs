@@ -23,7 +23,11 @@ use {{crate}}_app::{AppError, Workspace};
 /// The description of the API in OpenAPI.
 #[derive(Debug, OpenApi)]
 #[openapi(
-    info(title = "{{name}}", description = "The open API of {{name}}: {{tagline_lower}}."),
+    info(
+        title = "{{name}}",
+        description = "The open API of {{name}}: {{tagline_lower}}.",
+        license(name = "MIT", identifier = "MIT")
+    ),
     paths(items, add_item, remove_item),
     components(schemas(Problem))
 )]
@@ -117,7 +121,7 @@ async fn openapi_json() -> Json<utoipa::openapi::OpenApi> {
 
 /// The web app, built by `pnpm build` in `web/` and embedded into the binary; a build without it serves the API alone.
 #[derive(rust_embed::Embed)]
-#[folder = "../../web/dist"]
+#[folder = "web"]
 #[allow_missing = true]
 struct WebApp;
 

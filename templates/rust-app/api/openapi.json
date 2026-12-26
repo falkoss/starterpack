@@ -4,8 +4,8 @@
     "title": "{{name}}",
     "description": "The open API of {{name}}: {{tagline_lower}}.",
     "license": {
-      "name": "{{licence}}",
-      "identifier": "{{licence}}"
+      "name": "MIT",
+      "identifier": "MIT"
     },
     "version": "0.0.0"
   },

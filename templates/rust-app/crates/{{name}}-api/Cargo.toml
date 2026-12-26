@@ -8,6 +8,8 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
+# The web app, built by `pnpm build` in web/ (ignored by git), is part of the crate.
+include = ["src/**/*.rs", "web/**/*"]
 
 [dependencies]
 {{name}}-app.workspace = true

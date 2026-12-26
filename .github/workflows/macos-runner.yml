@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Reusable: which runner the macOS jobs of a project take – the organisation's own Mac if one is online, else GitHub's
+# `macos-latest`. GitHub has no such fallback itself: a job waits for the labels it names. Projects call it pinned by
+# commit and pass its answer on:
+#   mac:
+#     uses: falkoss/starterpack/.github/workflows/macos-runner.yml@<commit>
+#     secrets:
+#       RUNNERS_TOKEN: ${{ secrets.RUNNERS_TOKEN }}
+#   test:
+#     needs: mac
+#     runs-on: ${{ fromJSON(needs.mac.outputs.runner) }}
+#
+# RUNNERS_TOKEN: a fine-grained token that may only read the organisation's self-hosted runners. Without it, and on any
+# error, the answer is GitHub's. Only main and version tags get the own Mac, never a pull request: the Mac stays as a
+# job leaves it. This chooses and protects nothing – a fork's pull request can name the labels in a workflow of its own;
+# against that, runs of outside contributors need approval (the repository's settings). A busy Mac counts as online: it
+# takes jobs one after another. "Re-run failed jobs" keeps the first answer; "re-run all jobs" asks again.
+# Taken over from kernoid's scripts/ci-mac.sh.
+name: macOS runner
+
+on:
+  workflow_call:
+    secrets:
+      RUNNERS_TOKEN:
+        required: false
+    outputs:
+      runner:
+        description: the label or labels for `runs-on`, as JSON
+        value: ${{ jobs.choose.outputs.runner }}
+
+permissions: {}
+
+jobs:
+  choose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runner: ${{ steps.choose.outputs.runner }}
+    steps:
+      - id: choose
+        env:
+          MAY: ${{ github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+          TOKEN: ${{ secrets.RUNNERS_TOKEN }}
+          PRIVATE: ${{ github.event.repository.private }}
+        # Names of runners and the API's answers stay out of the log, which is public.
+        run: |
+          own='["self-hosted","macOS","ARM64","omaflake"]'
+          github='"macos-latest"'
+          api="$GITHUB_API_URL/orgs/$GITHUB_REPOSITORY_OWNER/actions/runner-groups"
+          answer() {
+            echo "macOS jobs run on $1: $2" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "runner=$1" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          # Nothing is an error too: some versions of curl say success for a refusal when they may retry.
+          get() {
+            local body
+            body=$(curl -fsS --max-time 20 --retry 2 -H "Authorization: Bearer $TOKEN" \
+              -H "Accept: application/vnd.github+json" "$1" 2>/dev/null) && [ -n "$body" ] && printf '%s' "$body"
+          }
+          [ "$MAY" = true ] || answer "$github" "only main and version tags ask for a Mac of our own"
+          [ -n "$TOKEN" ] || answer "$github" "no token to ask for runners of our own"
+          # Only groups this repository may use: a runner outside them would leave the job waiting.
+          groups=$(get "$api?visible_to_repository=${GITHUB_REPOSITORY#*/}&per_page=100" \
+            | jq -r --arg private "$PRIVATE" \
+              '.runner_groups[] | select($private == "true" or .allows_public_repositories) | .id') \
+            || answer "$github" "GitHub did not say which runners there are"
+          for group in $groups; do
+            online=$(get "$api/$group/runners?per_page=100" | jq --argjson own "$own" \
+              '[.runners[] | select(.status == "online" and $own - [.labels[].name] == [])] | length') \
+              || answer "$github" "GitHub did not say which runners there are"
+            [ "$online" -eq 0 ] || answer "$own" "one of our own is online"
+          done
+          answer "$github" "none of our own is online"

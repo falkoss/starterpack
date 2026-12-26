@@ -9,27 +9,29 @@ edition = "2024"
 rust-version = "1.99"
 license = "{{licence}}"
 repository = "https://github.com/{{name}}/{{name}}"
+# OPEN: `true` from the first release on; then only crates for tests and at a foreign boundary say `publish = false`.
 publish = false
 
-# Exact versions, each the newest that is at least 14 days old (scripts/check-age.py).
+# Open ranges, so that other programs can build the crates in; Cargo.lock pins the versions, each the newest that is at
+# least 14 days old (scripts/check-age.py). The crates name each other by version, too: crates.io asks for it.
 [workspace.dependencies]
-{{name}}-api = { path = "crates/{{name}}-api" }
-{{name}}-app = { path = "crates/{{name}}-app" }
-{{name}}-core = { path = "crates/{{name}}-core" }
-{{name}}-store = { path = "crates/{{name}}-store" }
-{{name}}-tui = { path = "crates/{{name}}-tui" }
-anyhow = "=1.0.104"
-axum = "=0.8.9"
-clap = { version = "=4.6.7", features = ["derive"] }
-http-body-util = "=0.1.5"
-ratatui = "=0.30.2"
-rust-embed = { version = "=8.13.0", features = ["mime-guess"] }
-serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = "=1.0.157"
-thiserror = "=2.0.21"
-tokio = { version = "=1.53.3", features = ["rt-multi-thread", "macros", "net", "signal"] }
-tower = { version = "=0.5.3", features = ["util"] }
-utoipa = { version = "=6.0.0", features = ["axum_extras"] }
+{{name}}-api = { path = "crates/{{name}}-api", version = "0.0.0" }
+{{name}}-app = { path = "crates/{{name}}-app", version = "0.0.0" }
+{{name}}-core = { path = "crates/{{name}}-core", version = "0.0.0" }
+{{name}}-store = { path = "crates/{{name}}-store", version = "0.0.0" }
+{{name}}-tui = { path = "crates/{{name}}-tui", version = "0.0.0" }
+anyhow = "1.0.104"
+axum = "0.8.9"
+clap = { version = "4.6.7", features = ["derive"] }
+http-body-util = "0.1.5"
+ratatui = "0.30.2"
+rust-embed = { version = "8.13.0", features = ["mime-guess"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tokio = { version = "1.53.3", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tower = { version = "0.5.3", features = ["util"] }
+utoipa = { version = "6.0.0", features = ["axum_extras"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

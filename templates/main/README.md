@@ -48,13 +48,17 @@ cargo run -- serve                       # the API and the web app on http://127
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Every commit is signed off under the
+See [CONTRIBUTING.md](CONTRIBUTING.md); what changed is in [CHANGELOG.md](CHANGELOG.md). Every commit is signed off under the
 [Developer Certificate of Origin](https://developercertificate.org) (`git commit -s`); there is no CLA.
 
 ## Licence
 
-[{{licence}}](LICENSES/{{licence}}.txt), an SPDX header in every source file ([REUSE](https://reuse.software)). The
-copies of the brand's artwork are under [CC BY-ND 4.0](LICENSES/CC-BY-ND-4.0.txt); the brand (name, logo, marks)
+[{{licence}}](LICENSES/{{licence}}.txt), an SPDX header in every source file ([REUSE](https://reuse.software)).
+The documentation's text (`docs/`) is under [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
+{{#rust_app}}
+The API's description (`api/openapi.json`) is under [MIT](LICENSES/MIT.txt), so that every client may use it.
+{{/rust_app}}
+The copies of the brand's artwork are under [CC BY-ND 4.0](LICENSES/CC-BY-ND-4.0.txt); the brand (name, logo, marks)
 itself is not covered by any licence.
 
 © {{year}} {{publisher}} and the {{name}} contributors

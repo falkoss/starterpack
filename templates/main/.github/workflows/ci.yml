@@ -2,12 +2,11 @@
 {{#rust_app}}
 # Format, lints and tests on Linux and macOS (required; add more targets where the core must run); the web app with
 # its types from api/openapi.json; api/openapi.json up to date; dependencies (cargo deny). The licence check (REUSE)
-# and a sign-off (DCO) on every commit of a pull request come from falkoss/starterpack, pinned by commit. Actions are
-# pinned by commit, with the version as a comment.
+# and a sign-off (DCO) on every commit come from falkoss/starterpack, pinned by commit. This workflow publishes nothing:
+# releases are release.yml's. Actions are pinned by commit, with the version as a comment.
 {{/rust_app}}
 {{^rust_app}}
-# The licence check (REUSE) and a sign-off (DCO) on every commit of a pull request, from falkoss/starterpack, pinned
-# by commit. Add the project's own jobs (format, lints, tests) here; actions are pinned by commit, with the version as
+# The licence check (REUSE) and a sign-off (DCO) on every commit, from falkoss/starterpack, pinned by commit. Add the project's own jobs (format, lints, tests) here; actions are pinned by commit, with the version as
 # a comment.
 {{/rust_app}}
 name: CI
@@ -29,12 +28,19 @@ env:
 
 jobs:
 {{#rust_app}}
+  # Which Mac the macOS job takes: the organisation's own if it is online, else GitHub's.
+  mac:
+    uses: falkoss/starterpack/.github/workflows/macos-runner.yml@{{starterpack_rev}}
+    secrets:
+      RUNNERS_TOKEN: ${{ secrets.RUNNERS_TOKEN }}
+
   rust:
+    needs: mac
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+        os: [linux, macos]
+    runs-on: ${{ matrix.os == 'macos' && fromJSON(needs.mac.outputs.runner) || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The web app first: the binary embeds its build.
@@ -54,6 +60,7 @@ jobs:
           git diff --exit-code src/lib/api-types.ts
           pnpm check
           pnpm build
+      - uses: falkoss/starterpack/.github/actions/rustup@{{starterpack_rev}} # where a Mac of our own has none
       - name: Rust toolchain from rust-toolchain.toml
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3

@@ -4,7 +4,8 @@
 # Settings → Pages (no CNAME file needed). Projects call it pinned by commit:
 #   uses: falkoss/starterpack/.github/workflows/pages-jekyll.yml@<commit>
 #   with: { source: docs }
-# With publish: false it only builds (pull requests, checks). Actions are pinned by commit, with the version as a
+# With changelog: true the repository's CHANGELOG.md becomes the page "Changelog" (/changelog.html), so that it is kept
+# once. With publish: false it only builds (pull requests, checks). Actions are pinned by commit, with the version as a
 # comment. Taken over from kernoid's pages.yml.
 name: Pages (Jekyll)
 
@@ -15,6 +16,10 @@ on:
         description: the folder Jekyll builds
         type: string
         default: docs
+      changelog:
+        description: make the page "Changelog" from CHANGELOG.md
+        type: boolean
+        default: false
       publish:
         description: publish the build to GitHub Pages
         type: boolean
@@ -28,6 +33,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The page "Changelog" from CHANGELOG.md
+        if: inputs.changelog
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          page="$SOURCE/changelog.md"
+          [ ! -e "$page" ] || { echo "::error file=$page::the changelog is kept in CHANGELOG.md alone"; exit 1; }
+          { printf -- '---\ntitle: Changelog\nnav_order: 90\n---\n\n{%% raw %%}\n'; cat CHANGELOG.md; printf '\n{%% endraw %%}\n'; } > "$page"
       - if: inputs.publish
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13

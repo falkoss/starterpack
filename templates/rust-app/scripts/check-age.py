@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: {{licence}}
-# Lists the crates in Cargo.lock published less than two weeks ago (but for SECURITY_FIXES), from crates.io's API –
+# Lists the crates in Cargo.lock published less than two weeks ago (but for SECURITY_FIXES and OWN), from crates.io's API –
 # once a second, as its crawler policy asks. Exit status 1 if there is one. With --fix, each is set back to its newest
 # version old enough (`cargo update -p <crate>@<version> --precise <older>`), and the lock file is checked again. Run
 # it after changing Cargo.lock; CI does not (it needs the network and minutes). Taken over from kernoid; pnpm checks
@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 import tomllib
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -19,18 +20,27 @@ ROOT = next(
     (Path(a.split("=", 1)[1]).resolve() for a in sys.argv[1:] if a.startswith("--dir=")),
     Path(__file__).resolve().parent.parent,
 )
-# The one exception to the two weeks: the smallest version that fixes a RustSec advisory, with the advisory's id.
+# Exceptions to the two weeks: the smallest version that fixes a RustSec advisory, with the advisory's id.
 SECURITY_FIXES: dict = {
     # ("crate", "1.2.3"): "RUSTSEC-YYYY-NNNN",
     ("serde_json", "1.0.157"): "RUSTSEC-2026-0650",  # also RUSTSEC-2026-0649 and -0659
 }
+# … and falkOSS's own crates, `kernoid` and `kernoid-*`: the wait guards against other people's. Add a project here when
+# the first of its crates is used, not before: anybody can publish under a name that is free.
+OWN = ("aktujo", "kernoid", "librotenado", "{{name}}")
 HEADERS = {"User-Agent": "{{name}} check-age (https://github.com/{{name}}/{{name}})"}
 
 
 def get(url):
-    time.sleep(1)
-    with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS)) as response:
-        return json.load(response)
+    # Too many requests (429): wait longer and try again, a few times.
+    for attempt in range(6):
+        time.sleep(1 if attempt == 0 else 30 * attempt)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS)) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or attempt == 5:
+                raise
 
 
 def date(text):
@@ -44,7 +54,7 @@ def young(limit):
         if not package.get("source", "").startswith("registry+"):
             continue
         name, version = package["name"], package["version"]
-        if (name, version) in SECURITY_FIXES:
+        if (name, version) in SECURITY_FIXES or any(name == own or name.startswith(f"{own}-") for own in OWN):
             continue
         published = date(get(f"https://crates.io/api/v1/crates/{name}/{version}")["version"]["created_at"])
         if published > limit:

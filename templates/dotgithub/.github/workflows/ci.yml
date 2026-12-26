@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# The licence check (REUSE) and a sign-off (DCO) on every commit of a pull request – both from falkoss/starterpack,
+# The licence check (REUSE) and a sign-off (DCO) on every commit – both from falkoss/starterpack,
 # pinned by commit.
 name: CI
 

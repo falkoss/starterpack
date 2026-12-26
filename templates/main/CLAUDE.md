@@ -23,6 +23,13 @@ Rules for working in this repository. This file is public: nothing personal goes
 | `docs/` | {{docs_domain}} – Jekyll, Just the Docs, published by GitHub Actions |
 {{/rust_app}}
 
+## Practices
+
+The rules every falkOSS project follows are in
+[falkoss/starterpack, docs/practices.md](https://github.com/falkoss/starterpack/blob/main/docs/practices.md), checked by
+its `bin/check-project`. What this repository does differently goes into a section "Deviations from falkOSS practices"
+here, one point per rule with its reason.
+
 ## Principles
 
 - **Everything included:** one edition, every feature free; no paid tiers, licence keys or unlocks.
@@ -35,6 +42,10 @@ Rules for working in this repository. This file is public: nothing personal goes
 ## Licences
 
 - Everything here: **{{licence}}**, an SPDX header in every own source file; REUSE checked in CI.
+- The documentation's text (`docs/**/*.md`) is **CC BY 4.0**.
+{{#rust_app}}
+- The API's description (`api/openapi.json`) is **MIT**.
+{{/rust_app}}
 - `docs/assets/`
 {{#rust_app}}
   and `web/public/favicon.svg`
@@ -49,10 +60,12 @@ Rules for working in this repository. This file is public: nothing personal goes
 - Claims need a source; unverified statements are marked **OPEN**.
 - No externally loaded fonts or scripts in anything web-based.
 {{#rust_app}}
-- Dependencies exact and at least 14 days old (CONTRIBUTING.md); Rust edition 2024, the toolchain in
+- Dependencies: open ranges in `Cargo.toml`, pinned by `Cargo.lock`, at least 14 days old (CONTRIBUTING.md); Rust edition 2024, the toolchain in
   `rust-toolchain.toml`; TypeScript 6 until Svelte supports 7, Node 26, pnpm.
 - After changing the API: `cargo run -q -- openapi > api/openapi.json` and `pnpm --dir web api`.
 {{/rust_app}}
+
+- What users notice goes into `CHANGELOG.md` under `[Unreleased]`, in the commit that changes it.
 
 ## Checks
 
@@ -61,6 +74,18 @@ Rules for working in this repository. This file is public: nothing personal goes
 cargo fmt --check && cargo clippy --all-targets && cargo test && cargo deny check
 (cd web && pnpm check && pnpm build)
 ```
+
+## Releases
+
+1. In one commit: the version in `Cargo.toml` (`workspace.package` and the crates in `workspace.dependencies`),
+   `Cargo.lock`, `api/openapi.json`, and the changelog's `[Unreleased]` renamed to `[X.Y.Z] – YYYY-MM-DD`.
+   `scripts/release-check.sh X.Y.Z` says what is missing.
+2. Push it to main and let CI pass; then tag it `vX.Y.Z` and push the tag.
+3. `.github/workflows/release.yml` checks, waits once for a maintainer's approval, publishes the crates that are not
+   `publish = false`, and makes the release on GitHub from the changelog.
+
+Before the first tag the environment `release` needs a reviewer, and `crates-io` must admit only tags `v*`
+(starterpack, docs/setup.md, step 10).
 {{/rust_app}}
 {{^rust_app}}
 <!-- OPEN: format, lints, tests. -->
