@@ -22,6 +22,11 @@ small project without any of these goes to **falkoss-labs** instead and needs no
   Open Source Software gUG (haftungsbeschränkt)`, with `i. G.` at the end until the company is registered. Contact
   e-mail: `support@<name>.org`, which has to receive mail (a forward is enough).
 - Two owners, so that nobody is locked out.
+- Settings → Authentication security: **require two-factor authentication** for everybody. Turn it on for your own
+  account first.
+- Settings → Repository → General → Releases: **immutable releases** for **all repositories**. It counts for releases
+  made from then on. A workflow has to attach every file before the release is published: `gh release create <tag>
+  <files>` does, as does a draft that is published last; `gh release upload` to a published release fails.
 - Profile: display name `<name>` (lowercase), a one-line description of its own, the e-mail, the URL of the main domain.
 - Team **`core`**, with the maintainers. Description: `The maintainer circle: reviews, releases, security and RFC
   decisions.` Then Settings → Organization roles → Role assignments: give the team **All-repository maintain** and
@@ -173,4 +178,11 @@ crate that crates.io does not know:
 - Switch visibility: `.github` and `website` first, the main repository with its first release.
 - In every public repository: Settings → Security → **Private vulnerability reporting** on. `SECURITY.md` sends people
   there; while it is off, the button is missing.
+- In every public repository, once its history is the one commit: Settings → Rules → Rulesets, both **active** and with
+  an empty bypass list. On the free plan they need a public repository.
+  - Branch ruleset `main`, target the default branch: **restrict deletions**, **block force pushes**. Nothing else – a
+    fast-forward push to `main` stays possible.
+  - Tag ruleset `releases`, target `v*`, where there is a `release.yml`: **restrict updates**, **restrict deletions**.
+    If a release fails after its tag, run the workflow again; if the commit itself is wrong, take the next version.
+- `bin/check-project <name> --online --only github-protection` says what is missing.
 - Trademark: a professional search, then the word mark (classes 9 and 42) – filed by falkOSS.

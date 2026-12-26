@@ -170,7 +170,20 @@ apps, 2026-10-31):
   be set up for a crate that exists. Then the team, trusted publishing and the requirement are set, and the token is
   revoked. Its first real version already comes from `release.yml` ([setup.md](setup.md#a-new-crate)).
 - The environment `release` must exist **with a reviewer before the first tag**: GitHub makes a missing one without.
+- **What is published stays as it is:** a tag `v*` is never moved or deleted (`github-protection`), a release on GitHub
+  is immutable. A mistake is corrected by the next version.
 - Servers also come as a container image on ghcr.io with a `deploy/compose.yaml`.
+
+## Settings on GitHub
+
+[setup.md](setup.md) says where each is. `github-protection` is checked with `--online`; the last two only the
+organisation's settings show.
+
+- **`main`** cannot be force-pushed or deleted, in every public repository; tags `v*` neither moved nor deleted, where
+  there is a `release.yml` (`github-protection`). Nobody is exempt, owners included.
+- **Private vulnerability reporting** is on in every public repository (`github-protection`).
+- **Two-factor authentication** is required of everybody in the organisation.
+- **Immutable releases** are on for all repositories of the organisation.
 
 ## Working on it
 

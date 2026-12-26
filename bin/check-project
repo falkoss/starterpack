@@ -6,7 +6,9 @@
 
 A folder is a repository or a working folder, whose repositories (one level down) are all checked. Read are the tracked
 files as they lie there, or with --ref as they are in that commit. Needs Python 3.11 and git; changes
-nothing. Only --online uses the network: it also asks crates.io about every published crate, one request a second.
+nothing. Only --online uses the network: it also asks crates.io about every published crate, one request a second,
+and GitHub about the repository's settings that anybody may read (60 requests an hour, three or four a repository; more
+with a token in GITHUB_TOKEN).
 
 Each finding is `rule: what is wrong`; the rules carry the names they have in docs/practices.md. A repository deviates
 from a rule with a point in its CLAUDE.md, below the heading `## Deviations from falkOSS practices`:
@@ -422,7 +424,46 @@ def on_crates_io(repo):
             yield f"{name} does not require trusted publishing"
 
 
-ONLINE.add("crates-io")
+def github(path):
+    """An answer of GitHub's API."""
+    headers = {"User-Agent": "falkoss-starterpack-check-project", "Accept": "application/vnd.github+json"}
+    if os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/{path}", headers=headers), timeout=20) as answer:
+        return json.load(answer)
+
+
+@rule("github-protection")
+def github_protection(repo):
+    origin = git(repo.path, "remote", "get-url", "origin").stdout.decode().strip()
+    where = re.search(r"github\.com[/:]([\w.-]+/[\w.-]+?)(\.git)?/?$", origin)
+    if not where:
+        return
+    where = f"repos/{where.group(1)}"
+    try:
+        main = {r["type"] for r in github(f"{where}/rules/branches/main")}
+        tags = set()
+        if ".github/workflows/release.yml" in repo.names:
+            for ruleset in github(f"{where}/rulesets?targets=tag"):
+                ruleset = github(f"{where}/rulesets/{ruleset['id']}")
+                names = ruleset.get("conditions", {}).get("ref_name", {}).get("include", [])
+                if ruleset["enforcement"] == "active" and {"refs/tags/v*", "~ALL"} & set(names):
+                    tags |= {r["type"] for r in ruleset["rules"]}
+        else:
+            tags = {"update", "deletion"}
+        reports = github(f"{where}/private-vulnerability-reporting")["enabled"]
+    except OSError as error:
+        yield f"GitHub did not answer ({error}) – is the repository public yet?"
+        return
+    if not {"non_fast_forward", "deletion"} <= main:
+        yield "main can be force-pushed or deleted: add the ruleset (docs/setup.md, step 11)"
+    if not {"update", "deletion"} <= tags:
+        yield "tags v* can be moved or deleted: add the ruleset (docs/setup.md, step 11)"
+    if not reports:
+        yield "private vulnerability reporting is off, but SECURITY.md sends people there"
+
+
+ONLINE.update(("crates-io", "github-protection"))
 
 
 # --- around it -------------------------------------------------------------------------------------------------------
@@ -456,7 +497,7 @@ def main():
     p.add_argument("folder", nargs="+", help="a repository, or a working folder with repositories in it")
     p.add_argument("--ref", help="read this commit of each repository, e.g. origin/main (default: the files as they are)")
     p.add_argument("--only", help="these rules alone, separated by commas")
-    p.add_argument("--online", action="store_true", help="also the rules that ask crates.io")
+    p.add_argument("--online", action="store_true", help="also the rules that ask crates.io and GitHub")
     a = p.parse_args()
     only = set(a.only.split(",")) if a.only else set(RULES)
     if only - set(RULES):
