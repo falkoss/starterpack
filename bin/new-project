@@ -3,7 +3,7 @@
 """Writes the working folder of a new falkOSS project from templates/ (docs/setup.md, step 5).
 
     bin/new-project <name> --tagline "One line in English" [--app] [--eu] [--de] [--whitepaper] [--rust-app]
-                    [--licence MIT] [--doc-licence CC-BY-SA-4.0] [--accent "#5AA9E6"] [--port 8014]
+                    [--licence MIT] [--accent "#5AA9E6"] [--port 8014]
                     [--api-port 18080] [--identity "name <email>"] [--root DIR] [--no-commit]
 
 Writes <root>/<name>/ (default root: the folder that holds falkoss/) with CLAUDE.md, .claude/launch.json and the
@@ -12,7 +12,8 @@ gets the Rust core, TUI, API and web app (templates/rust-app). Generates the pro
 its artwork to the other repositories; gives every repository `git init -b main --object-format=sha256`, its remote
 and a first signed-off commit by --identity, which each repository's own config keeps (default: the identity in the
 config of this starterpack checkout, never the machine's); and creates <name>/.local/developer/agent.env with an empty
-GITHUB_TOKEN (mode 600). Never overwrites, never pushes. Workflows shared through falkoss/starterpack are pinned to this checkout's commit, which must be pushed.
+GITHUB_TOKEN (mode 600). Never overwrites, never pushes. Workflows shared through falkoss/starterpack are pinned to
+this checkout's commit, which must be pushed.
 
 Templates use {{key}} for values and {{#flag}} … {{/flag}} ({{^flag}} for the opposite; flags: whitepaper,
 rust_app) on lines of their own; a {{key}} in a file or folder name is replaced too.
@@ -23,7 +24,6 @@ STARTERPACK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(STARTERPACK, "templates")
 PUBLISHER = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G."
 LICENCES = ("AGPL-3.0-or-later", "MIT")
-DOC_LICENCES = {"CC-BY-4.0": "CC BY 4.0", "CC-BY-SA-4.0": "CC BY-SA 4.0"}
 # repository folder in the working folder ← template folder
 REPOS = {".github": "dotgithub", "website": "website", "brand": "brand", "{name}": "main", "whitepaper": "whitepaper"}
 
@@ -229,7 +229,6 @@ def main():
                    help="git author and committer of every repository, set in each one's config (default: the one in "
                         "this starterpack checkout's own config)")
     p.add_argument("--licence", choices=LICENCES, default=LICENCES[0], help="of the main repository")
-    p.add_argument("--doc-licence", choices=DOC_LICENCES, default="CC-BY-4.0", help="of the whitepaper text")
     p.add_argument("--accent", default="#5AA9E6", help="the one accent colour of the provisional brand (#RRGGBB)")
     p.add_argument("--port", type=int, help="website preview port (default: next free one)")
     p.add_argument("--root", default=os.path.dirname(os.path.dirname(STARTERPACK)), help="where the working folder goes")
@@ -267,7 +266,7 @@ def main():
         name=name, tagline=a.tagline.rstrip("."),
         tagline_lower=a.tagline.rstrip(".") if a.tagline[1:2].isupper() else a.tagline[:1].lower() + a.tagline[1:].rstrip("."),
         year=today.year, date=today.isoformat(), expires=today.replace(year=today.year + 1).isoformat(),
-        publisher=PUBLISHER, licence=a.licence, doc_licence=a.doc_licence, doc_licence_label=DOC_LICENCES[a.doc_licence],
+        publisher=PUBLISHER, licence=a.licence,
         main_domain=f"{name}.app" if a.app else f"{name}.org", docs_domain=f"{name}.dev",
         required_domains=", ".join(f".{t}" for t in tlds),
         check_flags="".join(f" --{t}" for t in ("app", "eu", "de") if getattr(a, t)),
@@ -300,7 +299,7 @@ def main():
         licence(os.path.join(work, name), "MIT")            # api/openapi.json
     if a.whitepaper:
         wp = os.path.join(work, "whitepaper")
-        for spdx in ("AGPL-3.0-or-later", a.doc_licence, "OFL-1.1"):
+        for spdx in ("AGPL-3.0-or-later", "CC-BY-4.0", "OFL-1.1"):
             licence(wp, spdx)
         shutil.copytree(os.path.join(TEMPLATES, "fonts"), os.path.join(wp, "template", "fonts"))
     brand(work, name, a.rust_app)

@@ -43,23 +43,23 @@ Token – a **fine-grained personal access token** (<https://github.com/settings
 | Everything else | no access – no Administration, no Pages, no Secrets |
 | Expiration | as long as allowed; note the date in the working folder's `CLAUDE.md` |
 
-Paste it into `<name>/.local/developer/agent.env` in the working folder after `GITHUB_TOKEN=` (step 5 creates the file, mode 600). Never print,
-log or commit it. Each organisation has its own token – never mix them.
+Paste it into `<name>/.local/developer/agent.env` in the working folder after `GITHUB_TOKEN=` (step 5 creates the file,
+mode 600). Never print, log or commit it. Each organisation has its own token – never mix them.
 
 ## 5. Working folder [script]
 
 ```sh
 bin/new-project <name> --tagline "One line in English" [--app] [--eu] [--de] [--whitepaper] [--rust-app]
-                       [--licence MIT] [--doc-licence CC-BY-SA-4.0] [--accent "#5AA9E6"] [--port 8014]
+                       [--licence MIT] [--accent "#5AA9E6"] [--port 8014]
                        [--api-port 18080] [--identity "name <email>"]
 ```
 
 It writes the working folder next to `falkoss/` with `CLAUDE.md` (German, private), `.claude/launch.json`, the
-repositories with SHA-256 objects, a first signed-off commit and their remotes, and `.local/developer/agent.env`. The brand kit is
-generated in `brand/` with a provisional design and its artwork is copied into `website/`, the profile and the main
-repository's `docs/assets/` (and `web/public/`). With `--rust-app` the main repository gets the Rust core, TUI, API
-and web app ([practices.md](practices.md)). It never overwrites: an existing folder stops it. The API port defaults to the website preview port + 10000, so the two never
-meet. Every repository gets a git author and committer in its own config, so that no commit carries the machine's
+repositories with SHA-256 objects, a first signed-off commit and their remotes, and `.local/developer/agent.env`. The
+brand kit is generated in `brand/` with a provisional design and its artwork is copied into `website/`, the profile and
+the main repository's `docs/assets/` (and `web/public/`). With `--rust-app` the main repository gets the Rust core, TUI,
+API and web app ([practices.md](practices.md)). It never overwrites: an existing folder stops it. The API port defaults
+to the website preview port + 10000, so the two never meet. Every repository gets a git author and committer in its own config, so that no commit carries the machine's
 default (a real name, a host name): `--identity`, or else the one in the starterpack checkout's own config. A clone
 needs it set again.
 
@@ -79,14 +79,14 @@ set -a; . <working folder>/.local/developer/agent.env; set +a
 git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' push -u origin main
 ```
 
-`gh` is not installed: `GH_TOKEN=$GITHUB_TOKEN nix run nixpkgs#gh -- …`.
+`gh` takes the same token as `GH_TOKEN`; without it installed: `GH_TOKEN=$GITHUB_TOKEN nix run nixpkgs#gh -- …`.
 
 ## 7. Domains and Pages [maintainer]
 
 - DNS at the registrar: apex A records to GitHub Pages `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
   `185.199.111.153`; `www` as CNAME to `<name>.github.io`. DNSSEC where possible.
-- `website`: Settings → Pages → Source **GitHub Actions**; custom domain (writes `CNAME`); **Enforce HTTPS** once the
-  certificate is there. Then add `canonical`, `og:url`, an absolute `og:image` and `Canonical:` in
+- `website`: Settings → Pages → Source **GitHub Actions**; custom domain; **Enforce HTTPS** once the certificate is
+  there. Then add `canonical`, `og:url`, an absolute `og:image` and `Canonical:` in
   `.well-known/security.txt`.
 - `<name>`: Settings → Pages → Source **GitHub Actions** (never a branch), custom domain `<name>.dev`, **Enforce
   HTTPS** – the documentation from `docs/`, as soon as the main repository is public (Pages from private repositories
@@ -106,7 +106,8 @@ settings and the avatar in the organisation. Update the colours in the whitepape
 
 - falkOSS working folder `CLAUDE.md`: the project, its organisation and folder.
 - **Once public:** add it to falkoss.org and the falkOSS profile (icon from the brand kit to
-  `website/assets/projects/`), in the agreed order.
+  `website/assets/projects/`), in the agreed order, and its building blocks to the map of the stack
+  (`falkoss/stack`, `data/`).
 
 ## 10. Releases [maintainer]
 
@@ -116,12 +117,35 @@ Before the first tag, in the main repository (and `apps`), for `.github/workflow
   missing environment by itself, without reviewers, and nothing would ask; `candidate` refuses a release without them.
   On the free plan, reviewers need a public repository.
 - **`crates-io`** (`npm`, `pub-dev`) for tags `v*`, without reviewers.
-- Each crate's first version is published by hand; then trusted publishing for it on crates.io: the repository, the
-  workflow `release.yml`, the environment `crates-io`. No registry token is stored on GitHub.
+- The team **`core`** in the organisation, with the maintainers; crates.io needs access to the organisation to see it.
+- Every crate on crates.io, as below. No registry token is stored on GitHub.
 
 For macOS jobs on a Mac of our own (`macos-runner.yml`), the organisation's secret `RUNNERS_TOKEN`: a fine-grained token
 that may only read the organisation's self-hosted runners. Then Settings → Actions → General: approval for runs of
 **all outside contributors** – a pull request can name the Mac's labels itself.
+
+### A new crate
+
+For every crate that will be published, before the first tag that contains it – `candidate` refuses a release with a
+crate that crates.io does not know:
+
+1. On crates.io, a token that expires soon, with the scopes `publish-new` and `change-owners`; then `cargo login`.
+2. Publish the placeholder, an empty crate `0.0.0` that reserves the name, outside of the repository:
+
+   ```sh
+   cargo new --lib --vcs none <crate> && cd <crate>
+   printf '//! Reserved for <name>: https://github.com/<name>/<name>\n' > src/lib.rs
+   # Cargo.toml: version = "0.0.0", description, license and repository as in the real crate
+   cargo publish
+   ```
+
+3. `cargo owner --add github:<name>:core <crate>`
+4. On crates.io, in the crate's settings: **trusted publishing** from GitHub – the repository `<name>/<name>`, the
+   workflow `release.yml`, the environment `crates-io` –, then **require trusted publishing**.
+5. `cargo logout`, and revoke the token on crates.io.
+6. The first real version comes with the next release, through `release.yml`. `bin/check-project <name> --online
+   --only crates-io` says whether team and requirement are set; which workflow and environment crates.io names, only
+   its settings show.
 
 ## 11. Before going public [maintainer]
 

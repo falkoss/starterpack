@@ -13,7 +13,7 @@ Rules for working in this repository. This file is public: nothing personal goes
 | Path | What |
 |---|---|
 | `crates/{{name}}-core` | the domain – types and rules, no I/O |
-| `crates/{{name}}-store` | where the data lives (provisional: in memory – OPEN: SQLite for local-first, PostgreSQL for servers) |
+| `crates/{{name}}-store` | where the data lives (provisional: in memory – OPEN: a database through `kernoid-db`) |
 | `crates/{{name}}-service` | the workspace: every command and query; the **only** layer the interfaces use |
 | `crates/{{name}}-api` | HTTP/JSON with axum, described in OpenAPI by utoipa; serves the embedded web app |
 | `crates/{{name}}-tui` | the terminal interface (ratatui) – keyboard and mouse |
@@ -60,11 +60,10 @@ here, one point per rule with its reason.
 - Claims need a source; unverified statements are marked **OPEN**.
 - No externally loaded fonts or scripts in anything web-based.
 {{#rust_app}}
-- Dependencies: open ranges in `Cargo.toml`, pinned by `Cargo.lock`, at least 14 days old (CONTRIBUTING.md); Rust edition 2024, the toolchain in
-  `rust-toolchain.toml`; TypeScript 6 until Svelte supports 7, Node 26, pnpm.
+- Dependencies: open ranges in `Cargo.toml`, pinned by `Cargo.lock`, at least 14 days old (CONTRIBUTING.md); Rust
+  edition 2024, the toolchain in `rust-toolchain.toml`; TypeScript 6 until Svelte supports 7, Node 26, pnpm.
 - After changing the API: `cargo run -q -- openapi > api/openapi.json` and `pnpm --dir web api`.
 {{/rust_app}}
-
 - What users notice goes into `CHANGELOG.md` under `[Unreleased]`, in the commit that changes it.
 
 ## Checks
@@ -84,8 +83,9 @@ cargo fmt --check && cargo clippy --all-targets && cargo test && cargo deny chec
 3. `.github/workflows/release.yml` checks, waits once for a maintainer's approval, publishes the crates that are not
    `publish = false`, and makes the release on GitHub from the changelog.
 
-Before the first tag the environment `release` needs a reviewer, and `crates-io` must admit only tags `v*`
-(starterpack, docs/setup.md, step 10).
+Before the first tag the environment `release` needs a reviewer, and `crates-io` must admit only tags `v*`. Every new
+crate needs its placeholder `0.0.0`, the team `core` and required trusted publishing first (starterpack,
+docs/setup.md, step 10).
 {{/rust_app}}
 {{^rust_app}}
 <!-- OPEN: format, lints, tests. -->

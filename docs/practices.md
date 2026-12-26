@@ -14,7 +14,9 @@ they leave something open, [kernoid](https://github.com/kernoid/kernoid) is the 
   - `unsafe`: the core calls Apple's Virtualization framework, which has no safe interface.
   ```
 
-- **Not up to a project:** everything included, no telemetry.
+- **Not up to a project:**
+  - *Everything included* – one edition, every feature free; no paid tiers, licence keys or unlocks.
+  - *No telemetry* – only connections that are technically needed or that users start themselves.
 - **Before 1.0** nothing has to stay compatible; what breaks is in the changelog, with what to do.
 
 ## Repositories
@@ -50,6 +52,7 @@ place, and marked CC BY-ND 4.0 in their `REUSE.toml`. Name and logo are protecte
   `<name>` (`serve`, `tui`, `openapi`). The web app and the apps use the API; the API is also the licence boundary.
 - **kernoid first:** what kernoid has is used, not built again; what is missing there is asked for there. Then own code,
   then somebody else's. Before a release, a project moves to kernoid's current release.
+  OPEN: the template does not build on kernoid yet; it will once `kernoid-core` and `kernoid-runtime` are published.
 - **Rust:** edition 2024, the toolchain pinned in `rust-toolchain.toml`, workspace lints, `rustfmt.toml`, `cargo deny`.
   `rust-version` is the toolchain's version, unless CI builds with the older one it names (`rust-version`).
 - **`unsafe_code = "forbid"`** for the workspace; only crates at a foreign boundary (`-ffi`, `-wasm`, `_bridge`) have
@@ -65,9 +68,8 @@ place, and marked CC BY-ND 4.0 in their `REUSE.toml`. Name and logo are protecte
 - **Web app:** Vite and Svelte 5 with TypeScript – 6 until Svelte supports 7 –, Node 26, pnpm; types and client
   from `api/openapi.json` (openapi-typescript, openapi-fetch); the build embedded into the binary (rust-embed, from a
   folder inside the crate) with a strict Content-Security-Policy.
-  Svelte because more contributors know it. **Exception:** a thin demo wrapper around a Rust core in WebAssembly
-  (e.g. a map engine's demo page), where the interface only passes a few values to the core, may use SolidJS with
-  TypeScript – fine-grained signals without a virtual DOM, plain TSX; decided 2026-12-11 for the falgis engine.
+  Svelte because more contributors know it. An example or a demo that only wraps a Rust core in WebAssembly, like those
+  of birdokulo's map, may use SolidJS.
 - **Apps:** Flutter where they are cross-platform or mobile, native for macOS or Linux otherwise – in their own MIT
   repository while app-store distribution is wanted; built for the platforms below.
 - **Dependencies** are pinned by the lock file, and CI builds with `--locked` (`locked`). `Cargo.toml` of a published
@@ -128,6 +130,8 @@ apps, 2026-10-31):
 - The changelog's page is made from `CHANGELOG.md` when the documentation is built (`pages-jekyll.yml`, `changelog`),
   never kept a second time.
 - With Pages through Actions the custom domain lives in the repository settings – no `CNAME` file.
+- Each project has its own name, logo, colours and website; falkOSS appears only as publisher ("a falkOSS project",
+  copyright). Imprint and privacy policy are falkoss.org's.
 
 ## CI
 
@@ -158,12 +162,19 @@ apps, 2026-10-31):
 - **Only `release.yml` publishes packages** (`publish-from-release`); an image of a commit (`sha-<commit>`) may come from
   `ci.yml`.
 - **No stored tokens** for crates.io, npm and pub.dev: trusted publishing, with the environments `crates-io`, `npm` and
-  `pub-dev`, which admit only tags `v*` (`no-registry-tokens`). A crate's first version is published by hand.
+  `pub-dev`, which admit only tags `v*` (`no-registry-tokens`).
+- **Every crate on crates.io** (`crates-io`, checked with `--online`):
+  - belongs to the organisation's team `core`, too (`github:<name>:core`), never to one person alone;
+  - *requires* trusted publishing: crates.io then refuses every token, also a maintainer's.
+- **A new crate** starts as an empty placeholder `0.0.0`, published by hand with a token – trusted publishing can only
+  be set up for a crate that exists. Then the team, trusted publishing and the requirement are set, and the token is
+  revoked. Its first real version already comes from `release.yml` ([setup.md](setup.md#a-new-crate)).
 - The environment `release` must exist **with a reviewer before the first tag**: GitHub makes a missing one without.
 - Servers also come as a container image on ghcr.io with a `deploy/compose.yaml`.
 
 ## Working on it
 
+- **English** in every repository – code, texts, commits. Claims need a source; the unverified is marked **OPEN**.
 - **Git identity:** every repository and clone names its author itself (`user.name`, `user.email` in its own config),
   so that no commit carries a machine's default (`identity`).
 - **New repositories** have the object format SHA-256; existing ones are not converted.

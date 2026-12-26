@@ -16,15 +16,10 @@
 - a changelog and a release workflow: a tag, one approval, then everything is published
 - a private working folder and a token that can push but cannot change settings
 
-Here: the name check, the setup steps, and the templates that write all of the above in one step. The starter pack
-does not make a project a falkOSS project – that is decided by falkOSS itself ([docs/setup.md](docs/setup.md),
-step 2); it only gives the project its shape. How the projects are built is a rule for all of them
-([docs/practices.md](docs/practices.md)): a project may deviate where it has a reason (MIT instead of AGPL, …) and
-writes it down. Everything included and no telemetry are not up to a project.
-
-A project like omaflake, kernoid, notenwart, spezado or librotenado gets its **own GitHub organisation** with the
-same set of repositories, a private working folder on the maintainer's machine and its own access token. The
-templates have the shape the existing projects already have.
+Here: the rules all projects follow ([docs/practices.md](docs/practices.md)) and the script that checks them, the name
+check, the setup steps, and the templates that write all of the above in one step. The starter pack does not make a
+project a falkOSS project – falkOSS itself decides that ([docs/setup.md](docs/setup.md), step 2). A project may deviate
+from a rule where it has a reason, and writes it down; everything included and no telemetry are not up to a project.
 
 | Path | What |
 |---|---|
@@ -65,26 +60,16 @@ Every repository gets `git init -b main`, a remote `https://github.com/<name>/<r
 commit. Nothing is pushed and nothing is created on GitHub: the organisation, the repositories, the token and all
 repository settings are the maintainer's ([docs/setup.md](docs/setup.md)).
 
-## What the projects have in common so far
-
-- **Licences:** software AGPL-3.0-or-later (MIT as the allowed exception), SPDX header in every own source file,
-  [REUSE](https://reuse.software) checked in CI; documents under a Creative Commons licence; the brand (names, logos)
-  is not covered by any of them.
-- **Contributions** with a [DCO](https://developercertificate.org) sign-off (`git commit -s`), no CLA – checked in CI.
-- **Everything included** – one edition, every feature free. **No telemetry.** No externally loaded fonts or scripts,
-  no tracking on any website.
-- **Own identity:** each project has its own name, logo, colours and website; falkOSS appears only as publisher
-  ("a falkOSS project", copyright). Imprint and privacy policy link to falkoss.org.
-- **English** in every repository; claims need a source, the unverified is marked **OPEN**.
-
 ## Requirements
 
-`python3` (3.9 or later, for `check-project` 3.11; standard library only), `git`, `rsvg-convert` (Homebrew: `librsvg`) for the brand kit,
-`whois` for some domains. The whitepaper build needs pandoc and typst in pinned versions or `nix`.
+`python3` (3.9 or later, for `check-project` 3.11; standard library only), `git`, `rsvg-convert` (Homebrew: `librsvg`)
+for the brand kit, `whois` for some domains. The whitepaper build needs pandoc and typst in pinned versions or `nix`.
 
 ## Licence
 
-[AGPL-3.0-or-later](LICENSE). The templates are meant to be copied into falkOSS projects; IBM Plex fonts are under the
+The scripts and the shared workflows: [AGPL-3.0-or-later](LICENSE). The [templates](templates/), there to be copied:
+[MIT](LICENSES/MIT.txt) – the headers in them are those of the project they are written into. The texts in
+[docs/](docs/): [CC BY 4.0](LICENSES/CC-BY-4.0.txt). The IBM Plex fonts:
 [SIL Open Font License 1.1](LICENSES/OFL-1.1.txt).
 
 © 2026 falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G. and the starterpack contributors

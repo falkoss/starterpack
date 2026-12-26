@@ -15,7 +15,7 @@ nach `verlauf.md`. Angelegt {{date}} mit `falkoss/starterpack` (`bin/new-project
 | `{{name}}/` | `{{name}}/{{name}}` | Software und Doku ({{docs_domain}}, `docs/`) – **{{licence}}**. Regeln: `{{name}}/CLAUDE.md` |
 | `brand/` | `{{name}}/brand` | Brand-Kit (vorläufig) – Grafik **CC BY-ND 4.0**, Generator MIT; Kopien in den anderen Repos |
 {{#whitepaper}}
-| `whitepaper/` | `{{name}}/whitepaper` | Whitepaper (Markdown → Typst → PDF, `build.sh`), Text **{{doc_licence_label}}** |
+| `whitepaper/` | `{{name}}/whitepaper` | Whitepaper (Markdown → Typst → PDF, `build.sh`), Text **CC BY 4.0** |
 {{/whitepaper}}
 | `website/` | `{{name}}/website` | One-Page (GitHub Pages), Englisch; Impressum/Datenschutz verlinkt auf falkoss.org |
 | `.github/` | `{{name}}/.github` | Org-Profil |

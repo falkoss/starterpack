@@ -13,7 +13,8 @@ taken when all three are free. `bin/check-name <name>` does the parts that can b
   as a trademark nor as a company name. Invented words, compounds and words from other languages work (kernoid,
   notenwart, spezado from Esperanto).
 - **Meaning checked.** A word from another language is confirmed by a standard dictionary of that language or by
-  someone who speaks it (OPEN until then); check that it means nothing unwanted in German, English and the main European languages.
+  someone who speaks it (OPEN until then); check that it means nothing unwanted in German, English and the main European
+  languages.
 - **No collision in IT.** Search the name and close variants: an existing product, company or well-known project with
   the same or a similar name in software is a no-go (kernoid was renamed from "Earendil" and is not "Kerno" because of
   existing companies). "Falcon" is a warning example: densely used in IT.
@@ -41,8 +42,8 @@ shows that it was chosen, not generated.
 
 ## Esperanto as a source
 
-kernoid (*kerno*, core), spezado (*spezado*, the continuing turnover of money) and librotenado (*librotenado*,
-bookkeeping) take their names from Esperanto. It is a good quarry for new names, too:
+Most projects take their names from Esperanto, like kernoid (*kerno*, core), spezado (*spezado*, the continuing turnover
+of money) and librotenado (*librotenado*, bookkeeping). It is a good quarry for new names, too:
 
 - **A language built in Europe, for everyone.** L. L. Zamenhof published it in 1887 as a neutral second language.
   Its roots come mostly from Romance and Germanic languages, some from Slavic ones and Greek – so a word often looks
@@ -95,7 +96,6 @@ the organisation's name (`<name>/<name>`).
   main address: the registry is foreign and its rules can change.
 - **Not bought on purpose:** .io, .net, hyphenated variants and other defensive registrations – protection comes from
   the trademark, not from domains.
-- **Registrar:** IONOS for everything it offers; other registrars only for TLDs IONOS does not have.
 
 ## Trademark (first check)
 

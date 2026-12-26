@@ -27,7 +27,7 @@ The template (`template/{{name}}.typ`) is provisional until {{name}} has its fin
 
 ## Licence
 
-The text: [{{doc_licence_label}}](LICENSES/{{doc_licence}}.txt). The build tooling (`build.sh`, `template/`):
+The text: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). The build tooling (`build.sh`, `template/`):
 [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt). Fonts: IBM Plex, [SIL Open Font License 1.1](LICENSES/OFL-1.1.txt).
 
 ## Contributing

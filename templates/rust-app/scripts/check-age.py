@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: {{licence}}
-# Lists the crates in Cargo.lock published less than two weeks ago (but for SECURITY_FIXES and OWN), from crates.io's API –
-# once a second, as its crawler policy asks. Exit status 1 if there is one. With --fix, each is set back to its newest
+# Lists the crates in Cargo.lock published less than two weeks ago (but for SECURITY_FIXES and OWN), from crates.io's
+# API – once a second, as its crawler policy asks. Exit status 1 if there is one. With --fix, each is set back to its newest
 # version old enough (`cargo update -p <crate>@<version> --precise <older>`), and the lock file is checked again. Run
 # it after changing Cargo.lock; CI does not (it needs the network and minutes). Taken over from kernoid; pnpm checks
 # the web app itself (minimumReleaseAge in web/pnpm-workspace.yaml).
@@ -23,7 +23,6 @@ ROOT = next(
 # Exceptions to the two weeks: the smallest version that fixes a RustSec advisory, with the advisory's id.
 SECURITY_FIXES: dict = {
     # ("crate", "1.2.3"): "RUSTSEC-YYYY-NNNN",
-    ("serde_json", "1.0.157"): "RUSTSEC-2026-0650",  # also RUSTSEC-2026-0649 and -0659
 }
 # … and falkOSS's own crates, `kernoid` and `kernoid-*`: the wait guards against other people's. Add a project here when
 # the first of its crates is used, not before: anybody can publish under a name that is free.

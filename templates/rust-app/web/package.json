@@ -2,7 +2,7 @@
   "name": "{{name}}-web",
   "private": true,
   "version": "0.0.0",
-  "license": "{{licence}}",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "packageManager": "pnpm@12.13.0",
   "engines": {
@@ -15,13 +15,13 @@
     "build": "vite build"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "7.3.1",
-    "@tsconfig/svelte": "5.0.8",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@tsconfig/svelte": "5.0.9",
     "openapi-typescript": "7.13.0",
-    "svelte": "5.57.2",
-    "svelte-check": "4.7.6",
+    "svelte": "5.60.2",
+    "svelte-check": "4.8.0",
     "typescript": "6.0.3",
-    "vite": "8.3.4"
+    "vite": "8.4.2"
   },
   "dependencies": {
     "openapi-fetch": "0.17.0"

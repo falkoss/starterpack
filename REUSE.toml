@@ -13,13 +13,21 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G. and the starterpack contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
-# Templates carry placeholders such as {{licence}} in their SPDX headers – their own headers are not read. Licence
-# texts in templates/LICENSES/ are skipped by REUSE like any LICENSES folder.
+# The rules and guides, free to move into other texts.
+[[annotations]]
+path = "docs/**/*.md"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G. and the starterpack contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Templates are there to be copied: MIT, whatever their own SPDX headers say – those are for the project written from
+# them, and may be placeholders such as {{licence}}. Licence texts in templates/LICENSES/ are skipped by REUSE like any
+# LICENSES folder.
 [[annotations]]
 path = "templates/**"
 precedence = "override"
 SPDX-FileCopyrightText = "falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G. and the starterpack contributors"
-SPDX-License-Identifier = "AGPL-3.0-or-later"
+SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = "templates/fonts/**"

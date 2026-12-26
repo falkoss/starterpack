@@ -2,25 +2,26 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Checks whether repositories follow docs/practices.md – what a script can check of it.
 
-    bin/check-project <folder> … [--ref origin/main] [--only RULE,…]
+    bin/check-project <folder> … [--ref origin/main] [--only RULE,…] [--online]
 
 A folder is a repository or a working folder, whose repositories (one level down) are all checked. Read are the tracked
-files as they lie there, or with --ref as they are in that commit. Needs Python 3.11 and git, no network; changes
-nothing.
+files as they lie there, or with --ref as they are in that commit. Needs Python 3.11 and git; changes
+nothing. Only --online uses the network: it also asks crates.io about every published crate, one request a second.
 
 Each finding is `rule: what is wrong`; the rules carry the names they have in docs/practices.md. A repository deviates
 from a rule with a point in its CLAUDE.md, below the heading `## Deviations from falkOSS practices`:
 `- `rule`: the reason`. That is shown, but is no finding. A repository without any licence is taken for a private one
 and left out. Exit status 1 if there is a finding.
 """
-import argparse, datetime, json, os, re, subprocess, sys, tomllib
+import argparse, datetime, json, os, re, subprocess, sys, time, tomllib, urllib.error, urllib.request
 
 STARTERPACK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = {}
+ONLINE = set()   # the rules that need the network
 VERSION = r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?"
 # Crates that are not published, and may have lints of their own: at a foreign boundary; the first also for tests.
 BOUNDARY = re.compile(r"([-_](ffi|wasm|bridge)|^rust_lib_.*)$")
-TESTS = re.compile(r"(^|[-_])(tests?|testing|fuzz|bench|benches|xtask|example|examples|relay-test)([-_]|$)")
+TESTS = re.compile(r"(^|[-_])(tests?|testing|fuzz|bench|benches|xtask|example|examples)([-_]|$)")
 
 
 def git(repo, *args):
@@ -167,7 +168,7 @@ def dco(repo):
 @rule("docs-licence", lambda r: r.is_software())
 def docs_licence(repo):
     wrong = [f for f in repo.files if f.startswith("docs/") and f.endswith(".md")
-             and reuse_licence(repo, f) not in ("CC-BY-4.0", "CC-BY-SA-4.0")]
+             and reuse_licence(repo, f) != "CC-BY-4.0"]
     if wrong:
         yield f"{len(wrong)} text(s) in docs/ not under CC-BY-4.0, e.g. {wrong[0]} ({reuse_licence(repo, wrong[0])})"
 
@@ -386,6 +387,44 @@ def no_registry_tokens(repo):
             yield f"{name} uses the stored secret {secret}"
 
 
+def crates_io(path):
+    """An answer of crates.io's API, None if there is no such thing; one a second, as its crawler policy asks."""
+    time.sleep(1)
+    request = urllib.request.Request(f"https://crates.io/api/v1/crates/{path}", headers={
+        "User-Agent": "falkoss-starterpack-check-project (https://github.com/falkoss/starterpack)"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as answer:
+            return json.load(answer)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+
+
+@rule("crates-io", lambda r: r.is_rust())
+def on_crates_io(repo):
+    for _, manifest, workspace in repo.crates():
+        name = manifest["package"]["name"]
+        if not published(manifest, workspace):
+            continue
+        try:
+            crate = crates_io(name)
+            owners = crates_io(f"{name}/owners") if crate else None
+        except OSError as error:
+            yield f"{name}: crates.io did not answer ({error})"
+            continue
+        if not crate:
+            yield f"{name} is not on crates.io: publish its placeholder (docs/setup.md, \"A new crate\")"
+            continue
+        if not any(re.fullmatch(r"github:[^:]+:core", owner["login"]) for owner in owners["users"]):
+            yield f"{name}: the team core is no owner"
+        if not crate["crate"].get("trustpub_only"):
+            yield f"{name} does not require trusted publishing"
+
+
+ONLINE.add("crates-io")
+
+
 # --- around it -------------------------------------------------------------------------------------------------------
 
 @rule("security-txt", lambda r: r.name == "website")
@@ -417,10 +456,14 @@ def main():
     p.add_argument("folder", nargs="+", help="a repository, or a working folder with repositories in it")
     p.add_argument("--ref", help="read this commit of each repository, e.g. origin/main (default: the files as they are)")
     p.add_argument("--only", help="these rules alone, separated by commas")
+    p.add_argument("--online", action="store_true", help="also the rules that ask crates.io")
     a = p.parse_args()
     only = set(a.only.split(",")) if a.only else set(RULES)
     if only - set(RULES):
         p.error(f"no such rule: {', '.join(sorted(only - set(RULES)))} (there are: {', '.join(RULES)})")
+
+    if a.only and only & ONLINE and not a.online:
+        p.error(f"{', '.join(sorted(only & ONLINE))} needs --online")
 
     total = checked = 0
     for folder in a.folder:
@@ -444,7 +487,7 @@ def main():
                 lines.append(f"  ✗ CLAUDE.md deviates from `{name}`, which is no rule that is checked")
                 total += 1
             for name, (applies, check) in RULES.items():
-                if name not in only or not applies(repo):
+                if name not in only or name in ONLINE and not a.online or not applies(repo):
                     continue
                 problems = list(check(repo))
                 if problems and name in deviations:

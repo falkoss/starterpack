@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: {{doc_licence}}
+# SPDX-License-Identifier: CC-BY-4.0
 # Licence and copyright of files that cannot carry a header (REUSE specification 3.3). The build tooling names its own
 # licence (AGPL-3.0-or-later) in an SPDX header.
 version = 1
@@ -13,7 +13,7 @@ SPDX-FileCopyrightText = "{{publisher}} and the {{name}} contributors"
 path = ["**/*.md", "*.typ", "*.pdf", "**/.gitignore"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "{{publisher}} and the {{name}} contributors"
-SPDX-License-Identifier = "{{doc_licence}}"
+SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
 path = "template/fonts/**"

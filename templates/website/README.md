@@ -6,8 +6,8 @@ A [falkOSS](https://falkoss.org) project.
 | Path | What |
 |---|---|
 | `index.html`, `style.css`, `404.html` | the page (English) |
-| `favicon.*`, `apple-touch-icon.png`, `icon-*.png`, `site.webmanifest`, `social.png` | head icons – **generated** by `brand/generate.py` in `{{name}}/{{name}}` (`brand/web/`), copied here |
-| `assets/` | lockup and mark (from `brand/svg/`) |
+| `favicon.*`, `apple-touch-icon.png`, `icon-*.png`, `site.webmanifest`, `social.png` | head icons – copied from `web/` in `{{name}}/brand`, which generates them |
+| `assets/` | lockup and mark (from `svg/` in `{{name}}/brand`) |
 
 Imprint and privacy policy are falkoss.org's – same operator, one place to keep them current.
 
