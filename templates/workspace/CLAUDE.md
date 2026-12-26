@@ -21,7 +21,7 @@ nach `verlauf.md`. Angelegt {{date}} mit `falkoss/starterpack` (`bin/new-project
 | `.github/` | `{{name}}/.github` | Org-Profil |
 
 **Stand {{date}}:** lokal angelegt, je ein Commit, **nicht gepusht**. Organisation und Repos auf GitHub: OFFEN
-(legt der Maintainer an, privat). Vorschau der Website: `preview_start` mit `{{name}}-website` (Port {{port}}).
+(legt der Maintainer an, privat; Texte und Checkliste: `github.md`). Vorschau der Website: `preview_start` mit `{{name}}-website` (Port {{port}}).
 
 ## Name und Domains
 

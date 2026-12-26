@@ -18,10 +18,18 @@ small project without any of these goes to **falkoss-labs** instead and needs no
 
 ## 3. GitHub organisation [maintainer]
 
-- Create `github.com/<name>` (free plan for now; after the founding: business terms of the gUG, **two owners**).
-- Profile: display name `<name>` (lowercase), URL of the main domain, e-mail `support@…`, avatar
-  `brand/png/social/github-avatar-500.png` (written in step 5).
+- Create `github.com/<name>` on the free plan. It belongs to a **business**, not to a person: `falkOSS – Falcon Lake
+  Open Source Software gUG (haftungsbeschränkt)`, with `i. G.` at the end until the company is registered. Contact
+  e-mail: `support@<name>.org`, which has to receive mail (a forward is enough).
+- Two owners, so that nobody is locked out.
+- Profile: display name `<name>` (lowercase), a one-line description of its own, the e-mail, the URL of the main domain.
+- Team **`core`**, with the maintainers. Description: `The maintainer circle: reviews, releases, security and RFC
+  decisions.` Then Settings → Organization roles → Role assignments: give the team **All-repository maintain** and
+  **Security manager** (one at a time).
 - Verify the domains in the organisation (DNS TXT) once they are registered.
+
+`new-project` writes all texts for the organisation, the team and the repositories, filled in and with a checklist, to
+`github.md` in the working folder ([template](../templates/workspace/github.md)).
 
 ## 4. Repositories and token [maintainer]
 
@@ -29,6 +37,10 @@ Create, **private** to begin with: `.github`, `website`, `brand`, `<name>` and, 
 README, licence or .gitignore (the first commit comes from starterpack) – and with the object format **SHA-256**
 (an option when creating a repository, a public preview on GitHub; it cannot be changed later, and a SHA-1
 repository does not accept the SHA-256 history starterpack writes).
+
+Every repository gets a one-line description, from `github.md`: `<name>/<name>` has its own, like the organisation; the
+others share the same wording in all projects. `website` and `<name>` also get their address as the website. Wikis
+off – the documentation is in `docs/`.
 
 Token – a **fine-grained personal access token** (<https://github.com/settings/personal-access-tokens/new>):
 
@@ -59,9 +71,11 @@ repositories with SHA-256 objects, a first signed-off commit and their remotes, 
 brand kit is generated in `brand/` with a provisional design and its artwork is copied into `website/`, the profile and
 the main repository's `docs/assets/` (and `web/public/`). With `--rust-app` the main repository gets the Rust core, TUI,
 API and web app ([practices.md](practices.md)). It never overwrites: an existing folder stops it. The API port defaults
-to the website preview port + 10000, so the two never meet. Every repository gets a git author and committer in its own config, so that no commit carries the machine's
-default (a real name, a host name): `--identity`, or else the one in the starterpack checkout's own config. A clone
-needs it set again.
+to the website preview port + 10000, so the two never meet.
+
+Every repository gets a git author and committer in its own config, so that no commit carries the machine's default (a
+real name, a host name): `--identity`, or else the one in the starterpack checkout's own config. A clone needs it set
+again.
 
 `bin/check-project <name>` says whether the folder follows the [practices](practices.md) – run it after every larger
 change, too.
@@ -100,7 +114,8 @@ Replace the provisional design in `brand/generate.py` (mark, wordmark, colours �
 `brandkit.py` stays), run it, and copy the artwork where `brand/README.md` lists it: `brand/web/*` to `website/`,
 the favicons and the lockup to `<name>/docs/assets/` (and `<name>/web/public/`), the lockups to `website/assets/` and
 `.github/profile/assets/`. Set the social preview (`png/social/<name>-social-1280x640.png`) in each repository's
-settings and the avatar in the organisation. Update the colours in the whitepaper template.
+settings and the avatar (`png/social/github-avatar-500.png`) in the organisation and in the team `core`. Update the
+colours in the whitepaper template.
 
 ## 9. falkOSS [script + maintainer]
 
@@ -111,13 +126,13 @@ settings and the avatar in the organisation. Update the colours in the whitepape
 
 ## 10. Releases [maintainer]
 
-Before the first tag, in the main repository (and `apps`), for `.github/workflows/release.yml`:
+Before the first tag, in **every repository with a `.github/workflows/release.yml`** (the main one, `apps`, …):
 
-- Settings → Environments: **`release`** with the maintainers as **required reviewers**, for tags `v*` – GitHub makes a
-  missing environment by itself, without reviewers, and nothing would ask; `candidate` refuses a release without them.
-  On the free plan, reviewers need a public repository.
-- **`crates-io`** (`npm`, `pub-dev`) for tags `v*`, without reviewers.
-- The team **`core`** in the organisation, with the maintainers; crates.io needs access to the organisation to see it.
+- Settings → Environments: **`release`** with the team `core` as **required reviewer**, for tags `v*` only – GitHub
+  makes a missing environment by itself, without reviewers, and nothing would ask; `candidate` refuses a release
+  without them. On the free plan, reviewers need a public repository. "Prevent self-review" stays off while there is
+  only one maintainer: nobody else could approve.
+- **`crates-io`**, **`npm`**, **`pub-dev`** as needed, for tags `v*` only, without reviewers.
 - Every crate on crates.io, as below. No registry token is stored on GitHub.
 
 For macOS jobs on a Mac of our own (`macos-runner.yml`), the organisation's secret `RUNNERS_TOKEN`: a fine-grained token
@@ -139,7 +154,10 @@ crate that crates.io does not know:
    cargo publish
    ```
 
-3. `cargo owner --add github:<name>:core <crate>`
+3. Once per organisation: grant crates.io access to it, or it does not see the team. An owner does that under the
+   organisation's Settings → Third-party Access → OAuth app policy, or under their own Settings → Applications →
+   Authorized OAuth Apps → crates.io → Organization access → **Grant**. Then
+   `cargo owner --add github:<name>:core <crate>`.
 4. On crates.io, in the crate's settings: **trusted publishing** from GitHub – the repository `<name>/<name>`, the
    workflow `release.yml`, the environment `crates-io` –, then **require trusted publishing**.
 5. `cargo logout`, and revoke the token on crates.io.
@@ -153,4 +171,6 @@ crate that crates.io does not know:
 - Check: no personal data, no paths like `/Users/…`, REUSE clean, CI green; the name is explained on the website,
   in the profile, the README and the whitepaper, with no OPEN left.
 - Switch visibility: `.github` and `website` first, the main repository with its first release.
+- In every public repository: Settings → Security → **Private vulnerability reporting** on. `SECURITY.md` sends people
+  there; while it is off, the button is missing.
 - Trademark: a professional search, then the word mark (classes 9 and 42) – filed by falkOSS.
