@@ -20,7 +20,7 @@ scripts/check-age.py                                                  # after ch
 
 ## Rules
 
-- **One core, many interfaces:** the terminal interface, the API and the command line work through `{{name}}-app`
+- **One core, many interfaces:** the terminal interface, the API and the command line work through `{{name}}-service`
   only; the web app and the apps use the API.
 - **Dependencies:** open ranges in `Cargo.toml` (`"1.0.228"`, not `"=1.0.228"`), pinned by `Cargo.lock`; exact versions
   in `package.json`. Each the newest that is at least 14 days old – `scripts/check-age.py` for Cargo,

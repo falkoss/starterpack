@@ -12,7 +12,7 @@ publish.workspace = true
 include = ["src/**/*.rs", "web/**/*"]
 
 [dependencies]
-{{name}}-app.workspace = true
+{{name}}-service.workspace = true
 {{name}}-core.workspace = true
 axum.workspace = true
 rust-embed.workspace = true

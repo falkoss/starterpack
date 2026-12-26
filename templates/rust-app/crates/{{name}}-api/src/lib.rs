@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: {{licence}}
 //! The open API of {{name}}: HTTP and JSON under `/api/v1`, described in OpenAPI (`api/openapi.json`), and the web
-//! app around it, embedded into the binary. Like every interface, it works through the workspace of `{{name}}-app`
+//! app around it, embedded into the binary. Like every interface, it works through the workspace of `{{name}}-service`
 //! only. It listens on the device itself; OPEN: authentication and TLS before it listens anywhere else.
 
 use std::{
@@ -18,7 +18,7 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use utoipa::{OpenApi, ToSchema};
 
-use {{crate}}_app::{AppError, Workspace};
+use {{crate}}_service::{ServiceError, Workspace};
 
 /// The description of the API in OpenAPI.
 #[derive(Debug, OpenApi)]
@@ -71,11 +71,11 @@ pub struct Problem {
 #[derive(Debug)]
 pub struct ApiError(StatusCode, String);
 
-impl From<AppError> for ApiError {
-    fn from(error: AppError) -> Self {
+impl From<ServiceError> for ApiError {
+    fn from(error: ServiceError) -> Self {
         let status = match &error {
-            AppError::Invalid(_) => StatusCode::UNPROCESSABLE_ENTITY,
-            AppError::Store(_) => StatusCode::NOT_FOUND,
+            ServiceError::Invalid(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            ServiceError::Store(_) => StatusCode::NOT_FOUND,
         };
         ApiError(status, error.to_string())
     }

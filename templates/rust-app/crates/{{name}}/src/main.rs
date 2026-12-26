@@ -3,7 +3,7 @@
 
 use clap::{Parser, Subcommand};
 
-use {{crate}}_app::Workspace;
+use {{crate}}_service::Workspace;
 
 /// {{tagline}}.
 #[derive(Debug, Parser)]

@@ -13,7 +13,7 @@ publish.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 {{name}}-api.workspace = true
-{{name}}-app.workspace = true
+{{name}}-service.workspace = true
 {{name}}-tui.workspace = true
 tokio.workspace = true
 

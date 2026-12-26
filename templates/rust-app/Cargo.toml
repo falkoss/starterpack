@@ -16,8 +16,8 @@ publish = false
 # least 14 days old (scripts/check-age.py). The crates name each other by version, too: crates.io asks for it.
 [workspace.dependencies]
 {{name}}-api = { path = "crates/{{name}}-api", version = "0.0.0" }
-{{name}}-app = { path = "crates/{{name}}-app", version = "0.0.0" }
 {{name}}-core = { path = "crates/{{name}}-core", version = "0.0.0" }
+{{name}}-service = { path = "crates/{{name}}-service", version = "0.0.0" }
 {{name}}-store = { path = "crates/{{name}}-store", version = "0.0.0" }
 {{name}}-tui = { path = "crates/{{name}}-tui", version = "0.0.0" }
 anyhow = "1.0.104"

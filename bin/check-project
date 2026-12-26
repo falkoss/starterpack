@@ -222,13 +222,29 @@ def unsafe(repo):
 def publish(repo):
     crates = [(m["package"]["name"], published(m, w)) for _, m, w in repo.crates()]
     if not any(on for _, on in crates):
-        return   # nothing published yet: waits for the crates' names
+        return   # nothing published yet
     for name, on in crates:
         kept = BOUNDARY.search(name) or TESTS.search(name)
         if not on and not kept:
             yield f"{name} is not published"
         if on and kept:
             yield f"{name} would be published: a crate for tests or at a foreign boundary"
+
+
+@rule("crate-names", lambda r: r.is_rust())
+def crate_names(repo):
+    """The endings that are not used; whether a crate is what its ending says, only a person can tell."""
+    instead = {"app": "-service", "base": "-core", "cli": "the program's own name", "locales": "-i18n",
+               "sdk": "-service, -core or -client, by what it does"}
+    for _, manifest, _ in repo.crates():
+        name = manifest["package"]["name"]
+        ending = re.split(r"[-_]", name)[-1]
+        if ending == name:
+            continue
+        if ending in instead:
+            yield f"{name}: not -{ending}, but {instead[ending]}"
+        elif ending in ("db", "http") and not name.startswith("kernoid-"):
+            yield f"{name}: -{ending} is kernoid's alone"
 
 
 @rule("open-ranges", lambda r: r.is_rust())

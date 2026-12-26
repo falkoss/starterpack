@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: {{licence}}
 [package]
-name = "{{name}}-app"
+name = "{{name}}-service"
 description = "The workspace of {{name}}: every command and query, the one layer the interfaces use"
 version.workspace = true
 edition.workspace = true

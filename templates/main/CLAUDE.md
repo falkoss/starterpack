@@ -14,7 +14,7 @@ Rules for working in this repository. This file is public: nothing personal goes
 |---|---|
 | `crates/{{name}}-core` | the domain – types and rules, no I/O |
 | `crates/{{name}}-store` | where the data lives (provisional: in memory – OPEN: SQLite for local-first, PostgreSQL for servers) |
-| `crates/{{name}}-app` | the workspace: every command and query; the **only** layer the interfaces use |
+| `crates/{{name}}-service` | the workspace: every command and query; the **only** layer the interfaces use |
 | `crates/{{name}}-api` | HTTP/JSON with axum, described in OpenAPI by utoipa; serves the embedded web app |
 | `crates/{{name}}-tui` | the terminal interface (ratatui) – keyboard and mouse |
 | `crates/{{name}}` | the command line: `serve`, `tui`, `openapi` |
@@ -35,7 +35,7 @@ here, one point per rule with its reason.
 - **Everything included:** one edition, every feature free; no paid tiers, licence keys or unlocks.
 - **No telemetry.** Only connections that are technically needed or that users start themselves.
 {{#rust_app}}
-- **One core, many interfaces:** TUI, API and CLI go through `{{name}}-app`; the web app and apps only through the
+- **One core, many interfaces:** TUI, API and CLI go through `{{name}}-service`; the web app and apps only through the
   API, which is also the licence boundary for apps under other licences.
 {{/rust_app}}
 

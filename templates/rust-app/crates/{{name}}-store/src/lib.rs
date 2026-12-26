@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: {{licence}}
 //! Where the data of {{name}} lives. Provisional: in memory, gone when the program ends – OPEN: SQLite (rusqlite) for
-//! local-first, PostgreSQL (sqlx) for a server. Only `{{name}}-app` uses it.
+//! local-first, PostgreSQL (sqlx) for a server. Only `{{name}}-service` uses it.
 
 use {{crate}}_core::Item;
 

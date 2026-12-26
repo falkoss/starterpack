@@ -10,7 +10,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-{{name}}-app.workspace = true
+{{name}}-service.workspace = true
 {{name}}-core.workspace = true
 ratatui.workspace = true
 thiserror.workspace = true

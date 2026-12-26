@@ -45,9 +45,9 @@ place, and marked CC BY-ND 4.0 in their `REUSE.toml`. Name and logo are protecte
 
 ## The software (`--rust-app`)
 
-- **One core, many interfaces.** A Rust workspace: `<name>-core` (the domain, no I/O), `<name>-store`, `<name>-app`
-  (every command and query – the only layer interfaces use), `<name>-api`, `<name>-tui` and the binary `<name>`
-  (`serve`, `tui`, `openapi`). The web app and the apps use the API; the API is also the licence boundary.
+- **One core, many interfaces.** A Rust workspace: `<name>-core` (the domain, no I/O), `<name>-store`,
+  `<name>-service` (every command and query – the only layer interfaces use), `<name>-api`, `<name>-tui` and the binary
+  `<name>` (`serve`, `tui`, `openapi`). The web app and the apps use the API; the API is also the licence boundary.
 - **kernoid first:** what kernoid has is used, not built again; what is missing there is asked for there. Then own code,
   then somebody else's. Before a release, a project moves to kernoid's current release.
 - **Rust:** edition 2024, the toolchain pinned in `rust-toolchain.toml`, workspace lints, `rustfmt.toml`, `cargo deny`.
@@ -56,8 +56,9 @@ place, and marked CC BY-ND 4.0 in their `REUSE.toml`. Name and logo are protecte
   lints of their own, with the reason in their `Cargo.toml` (`unsafe`).
 - **crates.io:** every crate is published, except those for tests and those at a foreign boundary (`publish`). A
   published crate carries all it needs: the web app is built into the crate that embeds it.
-  OPEN: one scheme for the names of crates. Until it is settled, no crate is renamed and no project publishes its
-  first crates; those that have not published keep `publish = false`.
+  A project has its crates' names in order before it publishes the first of them; until then they keep
+  `publish = false`.
+- **Names of crates** say the same in every project (`crate-names`, [below](#names-of-crates)).
 - **API:** REST and JSON, described in OpenAPI **from the code** (utoipa); `api/openapi.json` is checked in and CI
   checks it matches. GraphQL only where a project needs it.
 - **TUI:** ratatui; everything with the keyboard, and with the mouse – a click does what the key does.
@@ -76,6 +77,31 @@ place, and marked CC BY-ND 4.0 in their `REUSE.toml`. Name and logo are protecte
   `minimumReleaseAge` for pnpm (`pnpm-age`). Younger may be the smallest version that fixes a security advisory, named
   with it, and falkOSS's own packages: the wait guards against other people's.
 - **i18n:** English source strings; translations next to them.
+
+### Names of crates
+
+Settled 2026-12-26. A crate is named `<name>-<role>` with a role from this table, or `<name>-<topic>` after what it is
+about (`crypt`, `mime`, `map`, `law`); a topic must not look like a role. The program itself is `<name>`, without `-cli`.
+
+| Ending | What it is | What does not belong there |
+|---|---|---|
+| `-core` | a project's innermost part, without I/O: the types and rules its other crates build on | files, network, database, processes |
+| `-store` | where a product keeps its data, and how it syncs them | rules of the domain |
+| `-service` | every command and query; the only layer interfaces use | HTTP, presentation |
+| `-api` | the product's HTTP interface: routes, OpenAPI, login | the commands themselves |
+| `-server` | a whole server for many people, with accounts, which other programs can build in | what a single device needs, too |
+| `-client` | talks from outside to a running server or service of the project | the commands themselves |
+| `-tui`, `-gui` | the interface in the terminal; a native window | – |
+| `-web` | the built web app as files, with its security headers | the API's routes |
+| `-i18n` | translated texts and the choice of language (in Flutter packages: `l10n`) | – |
+| `-ffi`, `-wasm`, `_bridge` | bindings to C, WebAssembly, Flutter; never on crates.io | logic of its own |
+| `-test-…` | helps tests only; never on crates.io | – |
+| `-db`, `-http` | kernoid's alone: the interface to databases, and the protocol HTTP itself | a product's tables; a product's interface |
+
+- **Not used for crates:** `-app` (now `-service`), `-base` (`-core`), `-locales` (`-i18n`), `-cli`, and `-sdk`, which is
+  for packages on npm and pub.dev – a client in Rust is `-client`.
+- The feature `log` is the signed log of events; what a program prints about itself is `logging`.
+- A renamed crate that was published gets one last version without code that names its successor.
 
 ## Platforms
 

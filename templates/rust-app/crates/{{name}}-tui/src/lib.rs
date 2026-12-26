@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: {{licence}}
 //! The terminal interface of {{name}}: everything with the keyboard, and with the mouse – a click does what the key or
 //! the row under it does, the wheel moves like the arrow keys; `m` hands the mouse back to the terminal (to select
-//! text). It works through the workspace of `{{name}}-app` only, like every other interface.
+//! text). It works through the workspace of `{{name}}-service` only, like every other interface.
 
 use ratatui::{
     Frame,
@@ -18,7 +18,7 @@ use ratatui::{
     widgets::{Block, List, ListItem, ListState, Paragraph},
 };
 
-use {{crate}}_app::Workspace;
+use {{crate}}_service::Workspace;
 
 /// Why the interface ended with an error.
 #[derive(Debug, thiserror::Error)]

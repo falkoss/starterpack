@@ -7,7 +7,7 @@ use {{crate}}_store::{Store, StoreError};
 
 /// Why a command did not happen.
 #[derive(Debug, thiserror::Error)]
-pub enum AppError {
+pub enum ServiceError {
     /// What was asked is not valid.
     #[error(transparent)]
     Invalid(#[from] DomainError),
@@ -29,12 +29,12 @@ impl Workspace {
     }
 
     /// Adds an item.
-    pub fn add_item(&mut self, text: &str) -> Result<Item, AppError> {
+    pub fn add_item(&mut self, text: &str) -> Result<Item, ServiceError> {
         Ok(self.store.insert(title(text)?))
     }
 
     /// Removes an item.
-    pub fn remove_item(&mut self, id: u64) -> Result<Item, AppError> {
+    pub fn remove_item(&mut self, id: u64) -> Result<Item, ServiceError> {
         Ok(self.store.remove(id)?)
     }
 
@@ -53,9 +53,9 @@ mod tests {
         let mut workspace = Workspace::new();
         let item = workspace.add_item(" bread ").unwrap();
         assert_eq!(item.title, "bread");
-        assert!(matches!(workspace.add_item(""), Err(AppError::Invalid(DomainError::EmptyTitle))));
+        assert!(matches!(workspace.add_item(""), Err(ServiceError::Invalid(DomainError::EmptyTitle))));
         assert_eq!(workspace.remove_item(item.id).unwrap(), item);
-        assert!(matches!(workspace.remove_item(item.id), Err(AppError::Store(StoreError::NotFound(_)))));
+        assert!(matches!(workspace.remove_item(item.id), Err(ServiceError::Store(StoreError::NotFound(_)))));
         assert!(workspace.items().is_empty());
     }
 }

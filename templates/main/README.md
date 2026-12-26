@@ -12,7 +12,7 @@ The documentation is at [{{docs_domain}}](https://{{docs_domain}}).
 | Path | What |
 |---|---|
 {{#rust_app}}
-| [crates/](crates/) | the Rust core: `{{name}}-core` (the domain), `-store`, `-app` (the one layer every interface uses), `-api` (HTTP/JSON), `-tui` (terminal), `{{name}}` (the command line) |
+| [crates/](crates/) | the Rust core: `{{name}}-core` (the domain), `-store`, `-service` (the one layer every interface uses), `-api` (HTTP/JSON), `-tui` (terminal), `{{name}}` (the command line) |
 | [web/](web/) | the web app – Svelte and TypeScript, embedded into the binary |
 | [api/](api/) | the API description in OpenAPI, generated from the code |
 {{/rust_app}}
