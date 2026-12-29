@@ -25,9 +25,7 @@ Rollen: *All-repository maintain* und *Security manager*. Logo: dasselbe wie die
 | `.github` | The organisation profile and community files of {{name}}. | – |
 | `brand` | The brand kit of {{name}}: logo, colours, icons and their generator. | – |
 | `website` | The website of {{name}}. | `https://{{main_domain}}` |
-{{#whitepaper}}
-| `whitepaper` | The whitepaper of {{name}}: the idea, the design and the plan. | – |
-{{/whitepaper}}
+| `whitepaper` | The whitepaper of {{name}}: why it exists and what it wants to become. | – |
 | `apps` (falls es sie gibt) | The desktop and mobile apps of {{name}}. | – |
 
 ## Erledigt

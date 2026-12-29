@@ -26,7 +26,7 @@ Falcon Lake → Falkensee → falkOSS. A name with a story is easier to remember
 shows that it was chosen, not generated.
 
 - **Where:** in four places – the **website** (a section `name`, like on falkoss.org), the **organisation profile**
-  (`### The name`), the main repository's **README** (`## The name`) and, if there is one, the **whitepaper**. The
+  (`### The name`), the main repository's **README** (`## The name`) and the **whitepaper**. The
   documentation on `.dev` may repeat it on its start page. `bin/new-project` writes the headings with an OPEN
   placeholder.
 - **What:** a **derivation** in a few lines of monospace (like the falkOSS one) and a **paragraph** of two to five

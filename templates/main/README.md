@@ -4,9 +4,7 @@
 
 <!-- OPEN: what it is, for whom, how to try it. -->
 {{name}} is at its beginning: there is nothing to install yet.
-{{#whitepaper}}
-The idea and the plan are in the [whitepaper](https://github.com/{{name}}/whitepaper).
-{{/whitepaper}}
+Why it exists and what it wants to become is in the [whitepaper](https://github.com/{{name}}/whitepaper).
 The documentation is at [{{docs_domain}}](https://{{docs_domain}}).
 
 | Path | What |

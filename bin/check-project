@@ -558,6 +558,36 @@ def identity(repo):
         yield "no user.name and user.email in its own git config"
 
 
+@rule("sha-256")
+def sha_256(repo):
+    kind = git(repo.path, "rev-parse", "--show-object-format").stdout.decode().strip()
+    if kind != "sha256":
+        yield f"the object format is {kind or 'unknown'}, not sha256"
+
+
+CHAPTERS = ("The problem", "How it came to this", "What there is today", "The idea", "The vision", "Why free and open",
+            "The name", "Sources")
+STATE = re.compile(r"roadmap|where it stands|next steps|changelog", re.I)
+NO_WHITEPAPER = ("falkoss-labs",)   # small projects without an organisation of their own
+
+
+@rule("whitepaper", lambda r: r.name == "whitepaper")
+def whitepaper(repo):
+    """Its chapters and its first sentence; whether it explains the project, only a person can tell."""
+    text = re.sub(r"```.*?```", "", repo.read("whitepaper.md"), flags=re.S)
+    heads = [re.sub(r"^\d+\. ", "", h.strip()) for h in re.findall(r"^#{1,2} (.+)$", text, re.M)]
+    missing = [c for c in CHAPTERS if c not in heads]
+    if missing:
+        yield f"whitepaper.md has no chapter {', '.join(missing)}"
+    elif [h for h in heads if h in CHAPTERS] != list(CHAPTERS):
+        yield f"whitepaper.md: the chapters are not in the order {' · '.join(CHAPTERS)}"
+    state = [h for h in heads if STATE.search(h)]
+    if state:
+        yield f"whitepaper.md says where the project stands ({', '.join(state)}): that belongs in the main repository"
+    if "exists and what it wants to become. What it can do today is" not in " ".join(text.split()):
+        yield "whitepaper.md does not open with the sentence that it is about the aim, not about today"
+
+
 # --- main ------------------------------------------------------------------------------------------------------------
 
 def repositories(folder):
@@ -586,6 +616,11 @@ def main():
         found = repositories(folder)
         if not found:
             p.error(f"{folder}: no repository here")
+        project = os.path.basename(os.path.abspath(folder))
+        if (found != [folder] and "whitepaper" in only and project not in NO_WHITEPAPER
+                and not any(os.path.basename(path) == "whitepaper" for path in found)):
+            print(f"{project}:\n  ✗ whitepaper: the project has none")
+            total += 1
         for path in found:
             try:
                 repo = Repo(path, a.ref)

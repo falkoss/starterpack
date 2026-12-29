@@ -27,12 +27,30 @@ they leave something open, [kernoid](https://github.com/kernoid/kernoid) is the 
 | `website` | always | the landing page, GitHub Pages through Actions | AGPL-3.0-or-later | `.app` for an app, else `.org` |
 | `brand` | always | the brand kit: generator, artwork, fonts – the one source of the look | generator MIT, artwork **CC BY-ND 4.0**, fonts their own (e.g. OFL) | – |
 | `<name>` | always | the software and its documentation (`docs/`) | AGPL-3.0-or-later (MIT where it fits better) | docs on `.dev` |
-| `whitepaper` | optional | the idea and the plan: Markdown → Typst → PDF | text CC BY 4.0 | – |
+| `whitepaper` | always | why the project exists and what it wants to become: Markdown → Typst → PDF | text CC BY 4.0 | – |
 | `apps` | while app stores are wanted | desktop and mobile apps that use only the open API | MIT | – |
 | protocol | when it stands apart from the core | the specification and its library, in a repository or an organisation of its own; the core is one implementation | specification CC BY 4.0, library MIT | its own `.org`/`.dev` |
 
 The other repositories carry **copies** of the brand's artwork – updated by copying from `brand`, never edited in
 place, and marked CC BY-ND 4.0 in their `REUSE.toml`. Name and logo are protected by trademark law, not by a licence.
+
+### The whitepaper
+
+Every project can explain itself. Its whitepaper says **why** it exists and **what it wants to become**; what it is
+today is in the main repository – README, documentation, specifications, RFCs, changelog (`whitepaper`).
+
+- **The same chapters in this order:** The problem · How it came to this · What there is today · The idea · The vision ·
+  Why free and open · The name · Sources. A paper may put chapters of its own between them.
+- **It opens with the same sentence:** that it says why the project exists and what it wants to become, and that what it
+  can do today is in the main repository, with the link. A vision is an aim, not a promise.
+- **No state in it:** no versions, dates of releases, roadmap or lists of finished features. So it does not age with
+  every release.
+- **What it says about others has a source,** from their own documentation where possible, with the day it was looked
+  up – and it says what they do well, too.
+- **Short is fine.** Two pages that explain the project are better than ten that fill the chapters.
+
+falkOSS itself has one for the stack as a whole, beside its manifesto; small projects without an organisation of their
+own (falkOSS labs) need none.
 
 ## Licences
 
@@ -217,6 +235,11 @@ organisation's settings show.
 - **English** in every repository – code, texts, commits. Claims need a source; the unverified is marked **OPEN**.
 - **Git identity:** every repository and clone names its author itself (`user.name`, `user.email` in its own config),
   so that no commit carries a machine's default (`identity`).
-- **New repositories** have the object format SHA-256; existing ones are not converted.
+- **Every repository** has the object format SHA-256 (`sha-256`). A SHA-1 repository cannot be switched: it is replaced
+  by a new one with the history written again, which gives every commit and tag a new hash. That is the maintainer's
+  step, one project at a time. Until then the check names it.
+  - What reads repositories through libgit2 cannot open SHA-256 ones (tried on 2026-12-29: cargo 1.99.1 with a `git`
+    dependency, Nix 2.36.0 with a flake). Our crates come from the registry, never from Git; a repository that others
+    use as a flake input moves only once Nix can read it, and says so as a deviation.
 - **The private working folder** `<name>/` is no repository. Tokens are in `<name>/.local/`, never in a repository. Its
   `CLAUDE.md` says where things stand, first and briefly; what happened goes to a file of its own.

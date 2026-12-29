@@ -11,13 +11,8 @@
 <!-- OPEN: two or three sentences – what it is and for whom. -->
 **{{name}}** is free software – everything included, no telemetry.
 
-{{#whitepaper}}
 > {{name}} is at its beginning: there is nothing to install yet. Start with the
 > [whitepaper](https://github.com/{{name}}/whitepaper).
-{{/whitepaper}}
-{{^whitepaper}}
-> {{name}} is at its beginning: there is nothing to install yet.
-{{/whitepaper}}
 
 ### Same rules as falkOSS
 
@@ -42,9 +37,7 @@
 |---|---|
 | [{{name}}](https://github.com/{{name}}/{{name}}) | the software and its documentation ([{{docs_domain}}](https://{{docs_domain}})) |
 | [brand](https://github.com/{{name}}/brand) | the brand kit – logo, colours, icons |
-{{#whitepaper}}
-| [whitepaper](https://github.com/{{name}}/whitepaper) | the whitepaper – Markdown, set to PDF with Typst |
-{{/whitepaper}}
+| [whitepaper](https://github.com/{{name}}/whitepaper) | why {{name}} exists and what it wants to become |
 | [website](https://github.com/{{name}}/website) | the landing page |
 
 <sub>{{name}} is free software and a project of <a href="https://falkoss.org">falkOSS</a> – {{publisher}}, from Falkensee.</sub>

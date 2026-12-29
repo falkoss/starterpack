@@ -38,7 +38,7 @@ small project without any of these goes to **falkoss-labs** instead and needs no
 
 ## 4. Repositories and token [maintainer]
 
-Create, **private** to begin with: `.github`, `website`, `brand`, `<name>` and, if there is one, `whitepaper`. Empty – no
+Create, **private** to begin with: `.github`, `website`, `brand`, `<name>` and `whitepaper`. Empty – no
 README, licence or .gitignore (the first commit comes from starterpack) – and with the object format **SHA-256**
 (an option when creating a repository, a public preview on GitHub; it cannot be changed later, and a SHA-1
 repository does not accept the SHA-256 history starterpack writes).
@@ -66,7 +66,7 @@ mode 600). Never print, log or commit it. Each organisation has its own token �
 ## 5. Working folder [script]
 
 ```sh
-bin/new-project <name> --tagline "One line in English" [--app] [--eu] [--de] [--whitepaper] [--rust-app]
+bin/new-project <name> --tagline "One line in English" [--app] [--eu] [--de] [--rust-app]
                        [--licence MIT] [--accent "#5AA9E6"] [--port 8014]
                        [--api-port 18080] [--identity "name <email>"]
 ```

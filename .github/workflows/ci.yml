@@ -33,7 +33,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
       - name: Write a project
         run: |
-          bin/new-project packtest --tagline "A project written by CI" --app --whitepaper --rust-app \
+          bin/new-project packtest --tagline "A project written by CI" --app --rust-app \
             --root _ci --identity "starterpack CI <ci@invalid>"
           test -f _ci/packtest/website/favicon.ico
           test -f _ci/packtest/packtest/docs/assets/favicon.ico

@@ -3,7 +3,7 @@
 **The falkOSS starter pack** – what a new project usually starts with when it is set up the
 [falkOSS](https://falkoss.org) way:
 
-- its own GitHub organisation, with `.github`, `website`, `brand`, the main repository and maybe a `whitepaper`
+- its own GitHub organisation, with `.github`, `website`, `brand`, the main repository and a `whitepaper`
 - a lowercase name that is free – organisation, `.org` and `.dev`, no trademark in the way
 - AGPL-3.0-or-later, an SPDX header in every file, REUSE in CI
 - a DCO sign-off on every commit, no CLA
@@ -12,7 +12,7 @@
 - documentation on `.dev` from the main repository's `docs/`, built with Jekyll and published by GitHub Actions
 - optionally the usual shape of the software: a Rust core with a TUI, an OpenAPI-described API and a Svelte web app
   (`--rust-app`)
-- a whitepaper typeset with Typst, DRAFT behind every page until it isn't one
+- a whitepaper that says why the project exists and what it wants to become, typeset with Typst, DRAFT behind every page until it isn't one
 - a changelog and a release workflow: a tag, one approval, then everything is published
 - a private working folder and a token that can push but cannot change settings
 
@@ -36,7 +36,7 @@ from a rule where it has a reason, and writes it down; everything included and n
 
 ```sh
 bin/check-name spezado --app                       # is the name free?
-bin/new-project spezado --tagline "Free accounting for everyone" --app --whitepaper --rust-app
+bin/new-project spezado --tagline "Free accounting for everyone" --app --rust-app
 bin/check-project ../../spezado                    # does it follow the rules?
 ```
 
@@ -53,7 +53,7 @@ bin/check-project ../../spezado                    # does it follow the rules?
   <name>/                    <name>/<name>    – the software, docs/ for .dev, CI (REUSE, DCO; with --rust-app
                                                  crates/, web/, api/, format, lints, tests, cargo deny,
                                                  daily advisories, releases)
-  whitepaper/                <name>/whitepaper – Markdown → Typst → PDF (with --whitepaper)
+  whitepaper/                <name>/whitepaper – Markdown → Typst → PDF
 ```
 
 Every repository gets `git init -b main`, a remote `https://github.com/<name>/<repo>.git` and a first signed-off
