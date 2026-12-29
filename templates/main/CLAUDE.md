@@ -85,6 +85,8 @@ cargo fmt --check && cargo clippy --all-targets && cargo test && cargo deny chec
 2. Push it to main and let CI pass; then tag it `vX.Y.Z` and push the tag.
 3. `.github/workflows/release.yml` checks, waits once for a maintainer's approval, publishes the crates that are not
    `publish = false`, and makes the release on GitHub from the changelog.
+4. If there is a repository `apps`: adapt it to the release, test it and release it with the same number
+   (`app-versions` in starterpack's docs/practices.md).
 
 Before the first tag the environment `release` needs a reviewer, and `crates-io` must admit only tags `v*`. Every new
 crate needs its placeholder `0.0.0`, the team `core` and required trusted publishing first (starterpack,

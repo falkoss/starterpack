@@ -177,6 +177,15 @@ apps, 2026-10-31):
   2. `approve` waits for a maintainer – once, before anything carries the version in public.
   3. Then everything is published: crates, packages, images, apps.
   4. `announce` makes the release on GitHub from the changelog; before 1.0 a pre-release.
+- **The apps share the project's version numbers** (`app-versions`, checked with `--online`), so that everybody sees what
+  belongs together:
+  - A release of the main repository is complete when its `apps` are out, too, with the same number. They are adapted to
+    it and tested first; nothing releases them by itself.
+  - The first two places are always the same: apps 0.4.x belong to the project's 0.4.x.
+  - Every number is given once. A correction of the apps alone takes the next one, and the main repository leaves it
+    out: apps 0.4.3, then the project's 0.4.4 and its apps 0.4.4.
+  - Both `scripts/release-check.sh` refuse what does not fit: the apps' a version other than the project's they are built
+    for allows, the main repository's a number the apps have used. An app that has not begun counts from its first release.
 - **Only `release.yml` publishes packages** (`publish-from-release`); an image of a commit (`sha-<commit>`) may come from
   `ci.yml`.
 - **No stored tokens** for crates.io, npm and pub.dev: trusted publishing, with the environments `crates-io`, `npm` and

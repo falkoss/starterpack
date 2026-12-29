@@ -31,6 +31,19 @@ done < <(awk -F'"' '/^name = /{ name = $2; own = 1 } /^source = /{ own = 0 } /^v
     /^$/ && own && name { print name, said; name = "" } END { if (own && name) print name, said }' Cargo.lock)
 says api/openapi.json info.version "$(jq -r .info.version api/openapi.json)"
 
+# The apps share the project's version numbers: one they have used for a correction of their own is left out here.
+if apps=$(GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote --tags --refs https://github.com/{{name}}/apps 'v*' 2>/dev/null); then
+    line=${version%%-*}
+    line=${line%.*}
+    used=$(sed -n "s|.*refs/tags/v\(${line//./\\.}\.[0-9]*\)$|\1|p" <<<"$apps" | sort -t . -k 3,3n | tail -1)
+    place=${version%%-*}
+    if [ -n "$used" ] && [ "${place##*.}" -le "${used##*.}" ]; then
+        problem Cargo.toml "the apps have used $used already: take $line.$((${used##*.} + 1))"
+    fi
+else
+    echo "no repository {{name}}/apps to compare the version with" >&2
+fi
+
 # The version has its section in the changelog, the newest, with the day of the release and something in it.
 heading=$(grep '^## ' CHANGELOG.md | grep -v -m 1 '^## \[Unreleased\]' || true)
 if [[ "$heading " != "## [$version] "* ]]; then
