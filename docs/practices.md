@@ -178,8 +178,8 @@ apps, 2026-10-31):
 - **Shared workflows** of starterpack are called pinned by commit; a fix there reaches a project when it moves the pin:
   `reuse.yml`, `dco.yml`, `pages-jekyll.yml`, `macos-runner.yml`.
 - **Tools come from Nix**, on Linux and macOS alike, not from `apt-get` or Homebrew (`nix-tools`): the action
-  `.github/actions/nix` of starterpack puts programs from one pinned nixpkgs on the path, and installs Nix where it is
-  missing. In time all Linux and macOS runners are our own omaflake VMs: NixOS has no `apt-get`, and jobs beside each
+  `.github/actions/nix` of starterpack puts programs from one pinned nixpkgs on the path, runs builds beside libraries
+  from there (`with-libraries`), and installs Nix where it is missing. In time all Linux and macOS runners are our own omaflake VMs: NixOS has no `apt-get`, and jobs beside each
   other must not change the machine. Left out are jobs in a container, which have that image's system, and the libraries
   that published programs are linked with (`release.yml`, `binaries.yml`): from Nix they would run on no other system.
 - **macOS jobs** take the project's own Mac if one is online, else GitHub's – chosen by `macos-runner.yml`

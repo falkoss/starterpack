@@ -7,14 +7,27 @@
 #     with:
 #       packages: git postgresql_18
 #
-# For programs that a job runs. Not for what a published program is linked with: it would look for its libraries in
-# /nix/store, which other people's computers do not have.
+# What a job builds only to test it may be linked with libraries from Nix: `libraries` names them, and the command
+# `with-libraries` runs another one beside them and Nix's own C compiler, which belongs to them.
+#
+#     with:
+#       libraries: alsa-lib pkg-config
+#   - run: with-libraries cargo test --locked
+#
+# Not for what is published: it would look for its libraries in /nix/store, which other people's computers do not have.
 name: nix
 description: Puts programs from nixpkgs on the path
 inputs:
   packages:
-    description: Names of packages in nixpkgs, separated by spaces
-    required: true
+    description: Names of packages in nixpkgs, separated by spaces, whose programs come on the path
+    default: ""
+  libraries:
+    description: Names of packages in nixpkgs, separated by spaces, that `with-libraries` builds with
+    default: ""
+outputs:
+  path:
+    description: A folder with a link to each of `packages`, for what is not a program – drivers, libraries opened by name
+    value: ${{ steps.packages.outputs.path }}
 runs:
   using: composite
   steps:
@@ -23,16 +36,32 @@ runs:
       run: if command -v nix >/dev/null; then echo "there=true" >> "$GITHUB_OUTPUT"; fi
     - if: steps.nix.outputs.there != 'true'
       uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-    - shell: bash
+    - id: packages
+      shell: bash
       env:
         PACKAGES: ${{ inputs.packages }}
+        LIBRARIES: ${{ inputs.libraries }}
         NIXPKGS: github:NixOS/nixpkgs/898d20eb25585b8c1943adfe41b3da52a14f4575 # nixpkgs-unstable of 2026-12-14
       run: |
         # A link for each package, below the job's own folder: as long as it is there, Nix's clean-up leaves them alone.
         links=$(mktemp -d "$RUNNER_TEMP/nix.XXXXXX")
-        for package in $PACKAGES; do
+        echo "path=$links" >> "$GITHUB_OUTPUT"
+        nix() { command nix --extra-experimental-features "nix-command flakes" "$@"; }
+        for package in $PACKAGES $LIBRARIES; do
           case "$package" in *[!A-Za-z0-9._+-]*) echo "::error::$package is no name of a package"; exit 1;; esac
-          nix --extra-experimental-features "nix-command flakes" build --out-link "$links/$package" "$NIXPKGS#$package"
+        done
+        for package in $PACKAGES; do
+          nix build --out-link "$links/$package" "$NIXPKGS#$package"
           if [ -d "$links/$package/bin" ]; then echo "$links/$package/bin" >> "$GITHUB_PATH"; fi
           echo "$package: $(readlink "$links/$package")"
         done
+        if [ -n "$LIBRARIES" ]; then
+          nix develop --profile "$links/libraries" --impure --expr \
+            "with (builtins.getFlake \"$NIXPKGS\").legacyPackages.\${builtins.currentSystem}; mkShell { packages = [ $LIBRARIES ]; }" \
+            --command true
+          mkdir "$links/bin"
+          printf '#!/usr/bin/env bash\nexec nix --extra-experimental-features "nix-command flakes" develop "%s" --command "$@"\n' \
+            "$links/libraries" > "$links/bin/with-libraries"
+          chmod +x "$links/bin/with-libraries"
+          echo "$links/bin" >> "$GITHUB_PATH"
+        fi
