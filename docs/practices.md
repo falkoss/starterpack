@@ -239,8 +239,9 @@ organisation's settings show.
   by a new one with the history written again, which gives every commit and tag a new hash. That is the maintainer's
   step, one project at a time. Until then the check names it.
   - What reads repositories through libgit2 cannot open SHA-256 ones (tried on 2026-12-29: cargo 1.99.1 with a `git`
-    dependency, Nix 2.36.0 with `github:` and `git+` inputs). Our crates come from the registry, never from Git. A
-    flake is named by its archive, which works, in the documentation, too:
+    dependency, Nix 2.36.0 with `github:` and `git+` inputs). A repository whose
+    unpublished crates others take from Git cannot move until cargo can read it, and says so as a deviation. A flake is
+    named by its archive, which works, in the documentation, too:
     `https://github.com/<name>/<name>/archive/refs/tags/v1.2.3.tar.gz`.
 - **The private working folder** `<name>/` is no repository. Tokens are in `<name>/.local/`, never in a repository. Its
   `CLAUDE.md` says where things stand, first and briefly; what happened goes to a file of its own.
