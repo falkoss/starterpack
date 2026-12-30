@@ -271,7 +271,8 @@ def open_ranges(repo):
 
 
 # Projects of the stack: what they publish is not from outside. Dart names them with an underscore, npm as a scope.
-STACK = re.compile(r"@?(kernoid|aktujo|librotenado|spezado|plektaro|uflosc|omaflake|notenwart|birdokulo|verkodo|falkoss)"
+STACK = re.compile(r"@?(kernoid|aktujo|librotenado|spezado|plektaro|uflosc|omaflake|notenwart|birdokulo|verkodo|neforgeso"
+                   r"|konversacio|falkoss)"
                    r"([-_/].*)?$")
 
 
