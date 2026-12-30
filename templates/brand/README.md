@@ -4,7 +4,7 @@
 its own (OPEN). Every falkOSS project has its own name, logo, colours and look; falkOSS appears only as publisher.
 
 Everything here is generated: edit `generate.py` (the drawing) – `brandkit.py` (the export) stays as it is – then run
-`python3 generate.py` (needs `rsvg-convert` from Homebrew `librsvg`). It writes `svg/`, `png/` and `web/`.
+`nix shell nixpkgs#librsvg -c python3 generate.py` (it needs `rsvg-convert`). It writes `svg/`, `png/` and `web/`.
 
 | Use | File |
 |---|---|

@@ -147,7 +147,7 @@ def next_port(root):
 def brand(work, name, rust_app):
     """Generates the brand kit in brand/ and copies its artwork where the other repositories show it."""
     if not shutil.which("rsvg-convert"):
-        print("  ! rsvg-convert missing (Homebrew: librsvg) – brand kit not generated; run brand/generate.py later")
+        print("  ! rsvg-convert missing (nix shell nixpkgs#librsvg) – brand kit not generated; run brand/generate.py later")
         return
     subprocess.run([sys.executable, "-B", os.path.join(work, "brand", "generate.py")], check=True,
                    stdout=subprocess.DEVNULL)

@@ -9,8 +9,8 @@ generate.py draws the project's own marks as SVG strings and hands them to expor
     png/wordmark/, lockup/   1200 px wide                    png/social/       GitHub avatar (500), social preview (1280×640)
     web/                     favicon.svg, favicon.ico, apple-touch-icon.png, icon-192/512.png, social.png, site.webmanifest
 
-Copy web/ into the website repository, the lockups into the organisation profile. Needs rsvg-convert (Homebrew:
-librsvg). Keep this file as it is; changes that help every project go back to falkoss/starterpack.
+Copy web/ into the website repository, the lockups into the organisation profile. Needs rsvg-convert
+(nix shell nixpkgs#librsvg). Keep this file as it is; changes that help every project go back to falkoss/starterpack.
 """
 import os, shutil, struct, subprocess
 

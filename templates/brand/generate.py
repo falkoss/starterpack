@@ -7,7 +7,7 @@ cursor, the name set in the system's monospace font, one accent. Replace the col
 (mark, small_mark, wordmark_body, social); the export (brandkit.py) stays. Convert the wordmark to outlines once it
 is final (kernoid's brand/generate.py does that with fontTools), so it needs no font where it is shown.
 
-Needs rsvg-convert (Homebrew: librsvg). Run from anywhere:
+Needs rsvg-convert (nix shell nixpkgs#librsvg). Run from anywhere:
     python3 generate.py
 Edit this file, not the exports.
 """

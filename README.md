@@ -62,7 +62,7 @@ repository settings are the maintainer's ([docs/setup.md](docs/setup.md)).
 
 ## Requirements
 
-`python3` (3.9 or later, for `check-project` 3.11; standard library only), `git`, `rsvg-convert` (Homebrew: `librsvg`)
+`python3` (3.9 or later, for `check-project` 3.11; standard library only), `git`, `rsvg-convert` (`nix shell nixpkgs#librsvg`)
 for the brand kit, `whois` for some domains. The whitepaper build needs pandoc and typst in pinned versions or `nix`.
 
 ## Licence
