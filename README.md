@@ -30,7 +30,7 @@ from a rule where it has a reason, and writes it down; everything included and n
 | [bin/new-project](bin/new-project) | writes the working folder with all repositories, the brand kit and the token folder |
 | [bin/check-project](bin/check-project) | checks whether a project's repositories follow the rules |
 | [templates/](templates/) | what `new-project` fills in – one folder per repository; `rust-app/` is laid over `main/` |
-| [.github/workflows/](.github/workflows/) | the shared workflows projects call, pinned by commit: `reuse.yml`, `dco.yml`, `pages-jekyll.yml`, `macos-runner.yml` |
+| [.github/workflows/](.github/workflows/) | the shared workflows projects call, pinned by commit: `reuse.yml`, `dco.yml`, `pages-jekyll.yml`, `macos-runner.yml`; and the actions `rustup` and `nix` (programs from nixpkgs) |
 
 ## Quick start
 

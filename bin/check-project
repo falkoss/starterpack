@@ -369,6 +369,20 @@ def macos_runner(repo):
             yield f"{name}: job(s) {', '.join(direct)} name a Mac instead of asking macos-runner.yml"
 
 
+@rule("nix-tools", lambda r: r.is_software())
+def nix_tools(repo):
+    for name, text in repo.workflows().items():
+        # What published programs are linked with comes from the system they are built for.
+        if os.path.basename(name) in ("release.yml", "binaries.yml"):
+            continue
+        # A job in a container has that image's own system.
+        lines = [line for body in jobs(text).values() if not re.search(r"^    container:", body, re.M) for line in body.split("\n")]
+        found = [line.strip() for line in lines if not line.lstrip().startswith("#")
+                 and re.search(r"\b(brew (install|upgrade)|apt(-get)? (-\S+ )*install|add-apt-repository)\b", line)]
+        if found:
+            yield f"{name}: {len(found)} time(s) apt-get or Homebrew instead of starterpack's action nix, e.g. {found[0][:80]}"
+
+
 @rule("actions-pinned")
 def actions_pinned(repo):
     wrong = []

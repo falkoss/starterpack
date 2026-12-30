@@ -29,8 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: rsvg-convert
-        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+      - uses: ./.github/actions/nix
+        with:
+          packages: librsvg
       - name: Write a project
         run: |
           bin/new-project packtest --tagline "A project written by CI" --app --rust-app \

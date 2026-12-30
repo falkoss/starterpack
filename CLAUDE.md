@@ -20,7 +20,7 @@ is German, everything else English) and the shared workflows in `.github/workflo
   `rust_app`) on lines of their own. `bin/new-project` stops on unknown keys.
 - `bin/` uses the Python standard library only. The brand export lives in `templates/brand/brandkit.py`.
 - The shared workflows in `.github/workflows/` (`reuse.yml`, `dco.yml`, `pages-jekyll.yml`, `macos-runner.yml`) and the
-  action `.github/actions/rustup` are called by every project, pinned by commit: change them compatibly, and only
+  actions `.github/actions/rustup` and `.github/actions/nix` are called by every project, pinned by commit: change them compatibly, and only
   together with the templates that call them.
 - `templates/rust-app/` holds generated files (`Cargo.lock`, `web/pnpm-lock.yaml`, `api/openapi.json`,
   `web/src/lib/api-types.ts`): after changing the code or a dependency, write a project, regenerate them there and

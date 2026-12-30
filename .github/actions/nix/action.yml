@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Programs from nixpkgs on the path, on Linux and macOS alike: what `apt-get` and Homebrew were asked for. The version is
+# nixpkgs', pinned here once for all projects. A runner of our own (an omaflake VM) has Nix; on GitHub's it is installed.
+# Nothing is installed on the machine: jobs beside each other do not meet, and what a job took goes with the next clean-up.
+#
+#   - uses: falkoss/starterpack/.github/actions/nix@<commit>
+#     with:
+#       packages: git postgresql_18
+#
+# For programs that a job runs. Not for what a published program is linked with: it would look for its libraries in
+# /nix/store, which other people's computers do not have.
+name: nix
+description: Puts programs from nixpkgs on the path
+inputs:
+  packages:
+    description: Names of packages in nixpkgs, separated by spaces
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: nix
+      shell: bash
+      run: if command -v nix >/dev/null; then echo "there=true" >> "$GITHUB_OUTPUT"; fi
+    - if: steps.nix.outputs.there != 'true'
+      uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+    - shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+        NIXPKGS: github:NixOS/nixpkgs/898d20eb25585b8c1943adfe41b3da52a14f4575 # nixpkgs-unstable of 2026-12-14
+      run: |
+        # A link for each package, below the job's own folder: as long as it is there, Nix's clean-up leaves them alone.
+        links=$(mktemp -d "$RUNNER_TEMP/nix.XXXXXX")
+        for package in $PACKAGES; do
+          case "$package" in *[!A-Za-z0-9._+-]*) echo "::error::$package is no name of a package"; exit 1;; esac
+          nix --extra-experimental-features "nix-command flakes" build --out-link "$links/$package" "$NIXPKGS#$package"
+          if [ -d "$links/$package/bin" ]; then echo "$links/$package/bin" >> "$GITHUB_PATH"; fi
+          echo "$package: $(readlink "$links/$package")"
+        done
